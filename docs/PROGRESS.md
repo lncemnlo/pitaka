@@ -20,7 +20,7 @@ Last updated: 2026-11-30
 | # | Milestone | Status | Done on | Notes |
 |---|---|---|---|---|
 | M0 | Setup | Done | 2026-11-30 | Expo SDK 58 app shell, tabs + Quick add placeholder, design tokens, ESLint/Prettier/Jest, CI workflow. 34 tests pass; expo-doctor 20/20; checked in browser at 375×812. Not yet run on a physical phone. |
-| M1 | Data layer, wallets, categories | Pending | | |
+| M1 | Data layer, wallets, categories | In progress (branch `m1-wallets-categories`) | | SQLite + Drizzle schema/migration with CHECK constraints, money utils, wallet/category repos, seed, Home balance + wallet card carousel, wallet/category screens. 107 tests pass. Verified in browser: seed, add wallet, validation, balance update. **Left:** clear field errors on edit, swatch row wraps at 375 px, test category screens and wallet edit/archive/delete in browser, run on phone. |
 | M2 | Transactions | Pending | | |
 | M3 | Budgets and summary | Pending | | |
 | M4 | Bills, lock, export | Pending | | |

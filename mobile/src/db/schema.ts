@@ -1,0 +1,120 @@
+/**
+ * Local database schema (SQLite via Drizzle). See docs/SPEC.md §9.
+ *
+ * Conventions:
+ * - IDs are UUID strings generated on the phone, so rows can sync later (v2).
+ * - Money is always integer centavos. Never REAL.
+ * - Timestamps are Unix epoch milliseconds.
+ * - Rows are soft-deleted with `deleted_at` so deletes can sync too.
+ */
+import { sql } from 'drizzle-orm';
+import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+
+/** ₱10,000,000.00 in centavos: the largest amount the app accepts (FR-02). */
+export const MAX_AMOUNT_CENTAVOS = 1_000_000_000;
+
+export const WALLET_TYPES = ['cash', 'ewallet', 'bank', 'other'] as const;
+export const CATEGORY_KINDS = ['expense', 'income'] as const;
+export const TRANSACTION_TYPES = ['expense', 'income', 'transfer'] as const;
+export const TRANSACTION_SOURCES = ['manual', 'bill', 'receipt_scan'] as const;
+
+const timestamps = {
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+  deletedAt: integer('deleted_at'),
+};
+
+export const wallets = sqliteTable(
+  'wallets',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    type: text('type', { enum: WALLET_TYPES }).notNull(),
+    color: text('color').notNull(),
+    icon: text('icon').notNull(),
+    openingBalanceCentavos: integer('opening_balance_centavos').notNull().default(0),
+    archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+    sortOrder: integer('sort_order').notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [
+    check('wallets_name_length', sql`length(trim(${t.name})) between 1 and 40`),
+    check('wallets_type', sql`${t.type} in ('cash', 'ewallet', 'bank', 'other')`),
+    check(
+      'wallets_opening_balance',
+      sql`${t.openingBalanceCentavos} between 0 and ${sql.raw(String(MAX_AMOUNT_CENTAVOS))}`,
+    ),
+  ],
+);
+
+export const categories = sqliteTable(
+  'categories',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    kind: text('kind', { enum: CATEGORY_KINDS }).notNull(),
+    icon: text('icon').notNull(),
+    isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
+    archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+    sortOrder: integer('sort_order').notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [
+    check('categories_name_length', sql`length(trim(${t.name})) between 1 and 30`),
+    check('categories_kind', sql`${t.kind} in ('expense', 'income')`),
+    // One active category per name within a kind, ignoring case ("Food" = "food").
+    uniqueIndex('categories_kind_name_unique')
+      .on(t.kind, sql`lower(${t.name})`)
+      .where(sql`${t.deletedAt} is null`),
+  ],
+);
+
+export const transactions = sqliteTable(
+  'transactions',
+  {
+    id: text('id').primaryKey(),
+    type: text('type', { enum: TRANSACTION_TYPES }).notNull(),
+    amountCentavos: integer('amount_centavos').notNull(),
+    walletId: text('wallet_id')
+      .notNull()
+      .references(() => wallets.id),
+    toWalletId: text('to_wallet_id').references(() => wallets.id),
+    categoryId: text('category_id').references(() => categories.id),
+    note: text('note'),
+    occurredAt: integer('occurred_at').notNull(),
+    source: text('source', { enum: TRANSACTION_SOURCES }).notNull().default('manual'),
+    billId: text('bill_id'),
+    ...timestamps,
+  },
+  (t) => [
+    check(
+      'transactions_amount',
+      sql`${t.amountCentavos} > 0 and ${t.amountCentavos} <= ${sql.raw(String(MAX_AMOUNT_CENTAVOS))}`,
+    ),
+    // FR-03 / FR-04: expenses and income need a category and no destination wallet;
+    // transfers need a different destination wallet and no category.
+    check(
+      'transactions_shape',
+      sql`(${t.type} in ('expense', 'income') and ${t.categoryId} is not null and ${t.toWalletId} is null)
+        or (${t.type} = 'transfer' and ${t.categoryId} is null and ${t.toWalletId} is not null and ${t.toWalletId} <> ${t.walletId})`,
+    ),
+    check('transactions_note_length', sql`${t.note} is null or length(${t.note}) <= 200`),
+    index('transactions_occurred_at_idx').on(t.occurredAt),
+    index('transactions_wallet_idx').on(t.walletId),
+    index('transactions_to_wallet_idx').on(t.toWalletId),
+    index('transactions_category_idx').on(t.categoryId),
+    index('transactions_updated_at_idx').on(t.updatedAt),
+  ],
+);
+
+/** Local-only key/value settings (never synced). */
+export const settings = sqliteTable('settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+});
+
+export type Wallet = typeof wallets.$inferSelect;
+export type Category = typeof categories.$inferSelect;
+export type Transaction = typeof transactions.$inferSelect;
+export type WalletType = (typeof WALLET_TYPES)[number];
+export type CategoryKind = (typeof CATEGORY_KINDS)[number];
