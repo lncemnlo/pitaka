@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ToastProvider } from '@/components/toast';
 import { DatabaseProvider } from '@/db/database-provider';
 import { ThemeProvider, useTheme } from '@/theme/theme-context';
 import { fonts } from '@/theme/tokens';
@@ -65,7 +66,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <DatabaseProvider>
-          <RootStack />
+          <ToastProvider>
+            <RootStack />
+          </ToastProvider>
         </DatabaseProvider>
       </ThemeProvider>
     </SafeAreaProvider>
