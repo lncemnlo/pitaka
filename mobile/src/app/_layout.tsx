@@ -10,7 +10,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { DatabaseProvider } from '@/db/database-provider';
 import { ThemeProvider, useTheme } from '@/theme/theme-context';
+import { fonts } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -19,9 +21,23 @@ function RootStack() {
   return (
     <>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="add" options={{ presentation: 'modal' }} />
+      <Stack
+        screenOptions={{
+          contentStyle: { backgroundColor: colors.bg },
+          headerStyle: { backgroundColor: colors.bg },
+          headerTintColor: colors.textPrimary,
+          headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 17 },
+          headerShadowVisible: false,
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="add" options={{ presentation: 'modal', headerShown: false }} />
+        <Stack.Screen name="wallets/index" options={{ title: 'Wallets' }} />
+        <Stack.Screen name="wallets/new" options={{ title: 'New wallet' }} />
+        <Stack.Screen name="wallets/[id]" options={{ title: 'Edit wallet' }} />
+        <Stack.Screen name="categories/index" options={{ title: 'Categories' }} />
+        <Stack.Screen name="categories/new" options={{ title: 'New category' }} />
+        <Stack.Screen name="categories/[id]" options={{ title: 'Edit category' }} />
       </Stack>
     </>
   );
@@ -48,7 +64,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <RootStack />
+        <DatabaseProvider>
+          <RootStack />
+        </DatabaseProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

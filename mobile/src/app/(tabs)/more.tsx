@@ -1,14 +1,36 @@
-import { EmptyState } from '@/components/empty-state';
+import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/app-text';
+import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
+import { spacing } from '@/theme/tokens';
 
 export default function MoreScreen() {
   return (
     <Screen title="More">
-      <EmptyState
-        icon="settings-outline"
-        title="Settings come later"
-        body="Wallets, categories, bills, app lock and export arrive in milestones M1 to M4."
-      />
+      <View style={styles.list}>
+        <ListRow
+          title="Wallets"
+          subtitle="Cash, e-wallets and bank accounts"
+          icon="wallet-outline"
+          onPress={() => router.push('/wallets')}
+        />
+        <ListRow
+          title="Categories"
+          subtitle="Add, rename or hide categories"
+          icon="pricetags-outline"
+          onPress={() => router.push('/categories')}
+        />
+      </View>
+      <AppText variant="caption" tone="textMuted" style={styles.note}>
+        Bills, app lock, export and theme settings arrive in milestone M4.
+      </AppText>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  list: { gap: spacing.sm },
+  note: { marginTop: spacing.sm },
+});
