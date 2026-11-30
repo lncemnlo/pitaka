@@ -1,0 +1,19 @@
+# Secrets: never commit real environment files
+.env
+.env.*
+!.env.example
+
+# Test and build output
+coverage/
+dist/
+
+# Python (api/, v2)
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
