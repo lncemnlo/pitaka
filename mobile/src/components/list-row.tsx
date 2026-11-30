@@ -51,6 +51,7 @@ export function ListRow({ title, subtitle, icon, iconBackground, right, onPress,
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,

@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -20,6 +20,7 @@ import {
   updateWallet,
 } from '@/features/wallets/wallet-repo';
 import { spacing, type WalletCardColor } from '@/theme/tokens';
+import { goBackOr } from '@/lib/navigation';
 
 export default function EditWalletScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -67,7 +68,7 @@ export default function EditWalletScreen() {
         }}
         onSubmit={(input) => {
           updateWallet(getDb(), wallet.id, input);
-          router.back();
+          goBackOr('/wallets');
         }}
       />
 
@@ -108,7 +109,7 @@ export default function EditWalletScreen() {
           setConfirmDelete(false);
           run(() => {
             deleteWallet(getDb(), wallet.id);
-            router.back();
+            goBackOr('/wallets');
           });
         }}
       />

@@ -1,9 +1,8 @@
-import { router } from 'expo-router';
-
 import { Screen } from '@/components/screen';
 import { getDb } from '@/db/client';
 import { WalletForm } from '@/features/wallets/wallet-form';
 import { createWallet } from '@/features/wallets/wallet-repo';
+import { goBackOr } from '@/lib/navigation';
 
 export default function NewWalletScreen() {
   return (
@@ -12,7 +11,7 @@ export default function NewWalletScreen() {
         submitLabel="Add wallet"
         onSubmit={(input) => {
           createWallet(getDb(), input);
-          router.back();
+          goBackOr('/wallets');
         }}
       />
     </Screen>

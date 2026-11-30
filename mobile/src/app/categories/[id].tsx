@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -17,6 +17,7 @@ import {
 } from '@/features/categories/category-repo';
 import { RuleError } from '@/lib/errors';
 import { spacing } from '@/theme/tokens';
+import { goBackOr } from '@/lib/navigation';
 
 export default function EditCategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -61,7 +62,7 @@ export default function EditCategoryScreen() {
         submitLabel="Save changes"
         onSubmit={(input) => {
           updateCategory(getDb(), category.id, input);
-          router.back();
+          goBackOr('/categories');
         }}
       />
       <View style={styles.actions}>

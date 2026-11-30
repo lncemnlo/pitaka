@@ -2,19 +2,19 @@
 
 A personal finance app for Android: log spending in seconds, track cash, GCash, Maya and bank balances in one place, stay within monthly budgets, and get reminded about bills. Works offline.
 
-> **Status: in development.** Milestone M0 (project setup) is done. See [docs/PROGRESS.md](docs/PROGRESS.md) for what's built so far. Nothing below the "Planned" line works yet.
+> **Status: in development.** Milestones M0 (setup) and M1 (wallets and categories) are done. See [docs/PROGRESS.md](docs/PROGRESS.md) for details. Nothing under "Planned" works yet.
 
-## What's here now (M0)
+## What works now
 
-- Expo + React Native + TypeScript app shell with Expo Router
-- Bottom tab bar (Home · Activity · + · Budgets · More) and a Quick add screen, both with placeholder content
-- "Hatinggabi" design tokens: dark theme by default, light theme, Inter font, spacing and type scale
-- Automated WCAG contrast checks for every text/background colour pair
-- Lint (ESLint), formatting (Prettier), tests (Jest + React Native Testing Library), and GitHub Actions CI
+- **Wallets:** add, edit, archive, restore and delete cash, e-wallet and bank wallets, each shown as a bank-card style card with its own colour. Balances are computed from transactions, never stored.
+- **Home:** total balance with a hide-amounts button, and a swipeable wallet card carousel.
+- **Categories:** 17 starter categories for expenses and income; add your own, rename, change icon, or hide them.
+- **Local database:** SQLite with migrations. Money is stored as integer centavos, and the database itself rejects invalid amounts and transactions.
+- **Quality:** 107 automated tests (money parsing, database constraints, repositories, components), WCAG contrast checks for every colour pair, ESLint, Prettier, and GitHub Actions CI.
 
 ## Planned
 
-Wallets with bank-card style cards, transactions and transfers, budgets with alerts, bill reminders, app lock, CSV export (v1, offline); then account, cloud sync and AI receipt scanning with a FastAPI + PostgreSQL backend (v2). Full plan: [docs/SPEC.md](docs/SPEC.md).
+Transactions and transfers (M2), budgets and charts (M3), bill reminders, app lock and CSV export (M4); then account, cloud sync and AI receipt scanning with a FastAPI + PostgreSQL backend (v2). Full plan: [docs/SPEC.md](docs/SPEC.md).
 
 ## Project structure
 

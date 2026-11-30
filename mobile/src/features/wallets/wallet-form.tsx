@@ -49,6 +49,17 @@ export function WalletForm({ initial = EMPTY, submitLabel, onSubmit }: Props) {
 
   const openingCentavos = opening.trim() === '' ? 0 : parsePesoInput(opening);
 
+  /** An error disappears as soon as the user edits that field. */
+  function clearError(field: string) {
+    setErrors((current) => {
+      if (!(field in current)) {
+        return current;
+      }
+      const { [field]: _removed, ...rest } = current;
+      return rest;
+    });
+  }
+
   function changeType(next: WalletType) {
     // Keep the icon in step with the type unless the user picked their own.
     if (icon === DEFAULT_ICON_FOR_TYPE[type]) {
@@ -93,7 +104,10 @@ export function WalletForm({ initial = EMPTY, submitLabel, onSubmit }: Props) {
       <TextField
         label="Name"
         value={name}
-        onChangeText={setName}
+        onChangeText={(text) => {
+          setName(text);
+          clearError('name');
+        }}
         placeholder="GCash"
         maxLength={40}
         error={errors.name}
@@ -114,7 +128,10 @@ export function WalletForm({ initial = EMPTY, submitLabel, onSubmit }: Props) {
       <TextField
         label="Starting balance"
         value={opening}
-        onChangeText={setOpening}
+        onChangeText={(text) => {
+          setOpening(text);
+          clearError('openingBalanceCentavos');
+        }}
         placeholder="0.00"
         prefix="₱"
         keyboardType="decimal-pad"

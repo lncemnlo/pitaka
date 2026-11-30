@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -6,6 +5,7 @@ import { EmptyState } from '@/components/empty-state';
 import { Screen } from '@/components/screen';
 import { useTheme } from '@/theme/theme-context';
 import { minTouchTarget, radius } from '@/theme/tokens';
+import { goBackOr } from '@/lib/navigation';
 
 export default function AddScreen() {
   const { colors } = useTheme();
@@ -18,7 +18,7 @@ export default function AddScreen() {
       />
       <Pressable
         accessibilityRole="button"
-        onPress={() => router.back()}
+        onPress={() => goBackOr('/')}
         style={[styles.close, { backgroundColor: colors.surfaceRaised }]}
       >
         <AppText variant="bodyStrong">Close</AppText>

@@ -49,7 +49,10 @@ export function CategoryForm({
       <TextField
         label="Name"
         value={name}
-        onChangeText={setName}
+        onChangeText={(text) => {
+          setName(text);
+          setErrors({});
+        }}
         placeholder="Pets"
         maxLength={30}
         error={errors.name}

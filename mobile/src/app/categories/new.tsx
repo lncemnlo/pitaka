@@ -1,10 +1,11 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { Screen } from '@/components/screen';
 import { getDb } from '@/db/client';
 import type { CategoryKind } from '@/db/schema';
 import { CategoryForm } from '@/features/categories/category-form';
 import { createCategory } from '@/features/categories/category-repo';
+import { goBackOr } from '@/lib/navigation';
 
 export default function NewCategoryScreen() {
   const params = useLocalSearchParams<{ kind?: string }>();
@@ -19,7 +20,7 @@ export default function NewCategoryScreen() {
         submitLabel="Add category"
         onSubmit={({ name, icon }) => {
           createCategory(getDb(), { name, icon, kind });
-          router.back();
+          goBackOr('/categories');
         }}
       />
     </Screen>

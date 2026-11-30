@@ -33,6 +33,7 @@ export function Button({ label, onPress, variant = 'secondary', icon, accessibil
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
       style={({ pressed }) => [
