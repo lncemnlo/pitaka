@@ -1,0 +1,5 @@
+# Keep LF line endings everywhere (Prettier, CI on Linux, Windows checkouts).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ttf binary

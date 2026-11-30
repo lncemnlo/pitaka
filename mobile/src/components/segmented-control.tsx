@@ -32,6 +32,7 @@ export function SegmentedControl<T extends string>({
           <Pressable
             key={option.value}
             accessibilityRole="radio"
+            accessibilityLabel={option.label}
             accessibilityState={{ checked: selected }}
             onPress={() => onChange(option.value)}
             style={[styles.segment, selected && { backgroundColor: colors.surfaceRaised }]}

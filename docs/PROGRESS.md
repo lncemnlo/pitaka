@@ -9,7 +9,7 @@ Last updated: 2026-11-30
 | 1. Requirements & planning | Approved | `docs/SPEC.md` |
 | 2. Architecture | Not started | |
 | 3. UI/UX design | Direction chosen, design system written | `docs/DESIGN.md` (Hatinggabi) |
-| 4. Development | In progress | M0, M1 done |
+| 4. Development | In progress | M0, M1, M2 done |
 | 5. Testing & QA | Not started | |
 | 6. Security review | Not started | |
 | 7. Documentation | Not started | |
@@ -21,7 +21,7 @@ Last updated: 2026-11-30
 |---|---|---|---|---|
 | M0 | Setup | Done | 2026-11-30 | Expo SDK 58 app shell, tabs + Quick add placeholder, design tokens, ESLint/Prettier/Jest, CI workflow. 34 tests pass; expo-doctor 20/20; checked in browser at 375×812. Not yet run on a physical phone. |
 | M1 | Data layer, wallets, categories | Done | 2026-11-30 | SQLite + Drizzle with a migration that enforces money rules via CHECK constraints; money utilities; wallet and category repositories with validation and archive/delete rules; computed balances; first-run seed; Home balance header with hide toggle and wallet card carousel; wallet and category list/add/edit screens. 107 tests pass. Checked in browser at 375×812: seed, add/edit/archive/restore/delete wallet, last-wallet rules, hide amounts, add/duplicate/hide category, income tab. Not yet run on a physical phone. |
-| M2 | Transactions | Pending | | |
+| M2 | Transactions | Done | 2026-11-30 | Quick add (keypad, expense/income/transfer, most-used categories first, wallet picker, day stepper, note) for adding and editing; transaction repository with cross-table rules; Activity screen with month switcher, spent/income totals, search, wallet and category filters, list grouped by day with daily net; delete with Undo toast; Home "Recent" list. 146 tests pass. Checked in browser at 375×812: empty-amount error, expense, income, transfer (missing destination caught), balances and total, edit, delete + undo, search, wallet filter. Not yet run on a physical phone. |
 | M3 | Budgets and summary | Pending | | |
 | M4 | Bills, lock, export | Pending | | |
 | M5 | v1 release | Pending | | |
@@ -47,10 +47,15 @@ Last updated: 2026-11-30
 - 2026-11-30 — Screens refresh through a small change feed emitted by repository writes, instead of SQLite change listeners, so it behaves the same on Android, web and in tests.
 - 2026-11-30 — Database opened asynchronously once at startup (required on web); web output set to "server" so the dev server sends the COOP/COEP headers expo-sqlite needs in the browser.
 - 2026-11-30 — Tests run the real migration on sql.js (in-memory SQLite) so constraints are tested, not mocked.
+- 2026-11-30 — M2: dates are a day stepper (‹ Today ›) instead of a calendar picker, to avoid a native date-picker dependency; most entries are today or yesterday. Future dates aren't offered.
+- 2026-11-30 — M2: delete happens from the edit screen with a 5-second Undo, instead of swipe-to-delete. Swipe can be added later with react-native-gesture-handler.
+- 2026-11-30 — M2: a transaction keeps working if its wallet or category is archived later; new transactions can only use active ones.
+- 2026-11-30 — Added `.gitattributes` (LF everywhere) after Windows checkouts broke the Prettier check.
 
 ## Known issues / limitations
 
-- Transactions, budgets and bills screens are placeholders until M2–M4; each says which milestone fills it.
+- Budgets and bills screens are placeholders until M3–M4; each says which milestone fills it.
+- The transactions list renders a whole month at once (no virtualisation). Fine for personal use; revisit if a month gets into the thousands of entries.
 - Web preview only: data doesn't survive a dev server restart. Android stores it on the device. Web isn't a release target.
 - Web preview only: after many code edits the dev server can return HTTP 500 ("unknown module") until restarted.
 - No license chosen yet (the Expo template's license was removed because it named Expo as the copyright holder).

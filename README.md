@@ -2,19 +2,21 @@
 
 A personal finance app for Android: log spending in seconds, track cash, GCash, Maya and bank balances in one place, stay within monthly budgets, and get reminded about bills. Works offline.
 
-> **Status: in development.** Milestones M0 (setup) and M1 (wallets and categories) are done. See [docs/PROGRESS.md](docs/PROGRESS.md) for details. Nothing under "Planned" works yet.
+> **Status: in development.** Milestones M0 (setup), M1 (wallets and categories) and M2 (transactions) are done. See [docs/PROGRESS.md](docs/PROGRESS.md) for details. Nothing under "Planned" works yet.
 
 ## What works now
 
+- **Quick add:** log an expense, income or transfer with a number pad, your most-used categories first, and the wallet you used last already picked. Edit or delete later, with Undo.
+- **Activity:** browse by month with spent and income totals, search notes, categories and wallets, filter by wallet or category, grouped by day.
 - **Wallets:** add, edit, archive, restore and delete cash, e-wallet and bank wallets, each shown as a bank-card style card with its own colour. Balances are computed from transactions, never stored.
-- **Home:** total balance with a hide-amounts button, and a swipeable wallet card carousel.
+- **Home:** total balance with a hide-amounts button, a swipeable wallet card carousel, and your five most recent transactions.
 - **Categories:** 17 starter categories for expenses and income; add your own, rename, change icon, or hide them.
 - **Local database:** SQLite with migrations. Money is stored as integer centavos, and the database itself rejects invalid amounts and transactions.
-- **Quality:** 107 automated tests (money parsing, database constraints, repositories, components), WCAG contrast checks for every colour pair, ESLint, Prettier, and GitHub Actions CI.
+- **Quality:** 146 automated tests (money parsing, keypad input, dates, database constraints, repositories, components), WCAG contrast checks for every colour pair, ESLint, Prettier, and GitHub Actions CI.
 
 ## Planned
 
-Transactions and transfers (M2), budgets and charts (M3), bill reminders, app lock and CSV export (M4); then account, cloud sync and AI receipt scanning with a FastAPI + PostgreSQL backend (v2). Full plan: [docs/SPEC.md](docs/SPEC.md).
+Budgets and charts (M3), bill reminders, app lock and CSV export (M4); then account, cloud sync and AI receipt scanning with a FastAPI + PostgreSQL backend (v2). Full plan: [docs/SPEC.md](docs/SPEC.md).
 
 ## Project structure
 
