@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { EmptyState } from '@/components/empty-state';
 import { MoneyText } from '@/components/money-text';
+import { MonthSwitcher } from '@/components/month-switcher';
 import { PickerSheet, type PickerOption } from '@/components/picker-sheet';
 import { Screen } from '@/components/screen';
 import { useDbQuery } from '@/db/use-db-query';
@@ -16,7 +17,7 @@ import { listTransactions, totalsForRange } from '@/features/transactions/transa
 import { TransactionRow } from '@/features/transactions/transaction-row';
 import { walletColorHex } from '@/features/wallets/wallet-options';
 import { listWalletBalances } from '@/features/wallets/wallet-repo';
-import { addMonths, monthLabel, monthOf, monthRange, type MonthRef } from '@/lib/dates';
+import { monthLabel, monthOf, monthRange, type MonthRef } from '@/lib/dates';
 import { formatPeso, HIDDEN_AMOUNT } from '@/lib/money';
 import { useTheme } from '@/theme/theme-context';
 import { minTouchTarget, radius, spacing, typography } from '@/theme/tokens';
@@ -98,7 +99,6 @@ export default function TransactionsScreen() {
   );
   const groups = useMemo(() => groupByDay(items), [items]);
   const filtered = Boolean(search.trim() || walletId || categoryId);
-  const isCurrentMonth = from === monthRange(currentMonth).from;
 
   const walletOptions: PickerOption[] = [
     { value: '', label: 'All wallets' },
@@ -124,33 +124,23 @@ export default function TransactionsScreen() {
 
   return (
     <Screen title="Transactions">
-      <View style={styles.monthRow}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Previous month"
-          onPress={() => setMonth((m) => addMonths(m, -1))}
-          style={styles.iconButton}
-        >
-          <Ionicons name="chevron-back" size={20} color={colors.textSecondary} />
-        </Pressable>
-        <AppText variant="heading" accessibilityLiveRegion="polite">
-          {monthLabel(month)}
-        </AppText>
-        {isCurrentMonth ? (
-          <View style={styles.iconButton} />
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Next month"
-            onPress={() => setMonth((m) => addMonths(m, 1))}
-            style={styles.iconButton}
-          >
-            <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
-          </Pressable>
-        )}
-      </View>
+      <MonthSwitcher month={month} onChange={setMonth} latest={currentMonth} />
 
-      <View style={styles.totals}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={
+          hidden
+            ? 'Spent and income, amounts hidden. Open summary'
+            : `Spent ${formatPeso(totals.expenseCentavos)}, income ${formatPeso(totals.incomeCentavos)}. Open summary`
+        }
+        onPress={() =>
+          router.push({
+            pathname: '/summary',
+            params: { year: String(month.year), month: String(month.month) },
+          })
+        }
+        style={styles.totals}
+      >
         <View style={[styles.tile, { backgroundColor: colors.surface }]}>
           <AppText variant="caption" tone="textSecondary">
             Spent
@@ -168,7 +158,10 @@ export default function TransactionsScreen() {
             color={colors.accent}
           />
         </View>
-      </View>
+        <View style={styles.chevron}>
+          <Ionicons name="bar-chart-outline" size={18} color={colors.textSecondary} />
+        </View>
+      </Pressable>
 
       <View style={[styles.search, { backgroundColor: colors.surface }]}>
         <Ionicons name="search" size={18} color={colors.textMuted} />
@@ -257,14 +250,8 @@ export default function TransactionsScreen() {
 }
 
 const styles = StyleSheet.create({
-  monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  iconButton: {
-    width: minTouchTarget,
-    height: minTouchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   totals: { flexDirection: 'row', gap: spacing.sm },
+  chevron: { justifyContent: 'center' },
   tile: { flex: 1, padding: spacing.md, borderRadius: radius.md, gap: 2 },
   search: {
     flexDirection: 'row',

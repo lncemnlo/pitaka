@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState, type ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { useToast } from '@/components/toast';
 import { getDb } from '@/db/client';
 import type { CategoryKind } from '@/db/schema';
 import { useDbQuery } from '@/db/use-db-query';
+import { checkBudgetAlert } from '@/features/budgets/budget-repo';
 import { AmountKeypad } from '@/features/transactions/amount-keypad';
 import {
   categoriesByUsage,
@@ -157,7 +158,19 @@ export default function QuickAddScreen() {
       } else {
         createTransaction(getDb(), values);
       }
+      const alert =
+        type === 'expense' ? checkBudgetAlert(getDb(), values.categoryId, values.occurredAt) : null;
       goBackOr('/');
+      if (alert) {
+        showToast({
+          message:
+            alert.threshold === 100
+              ? `You've reached your ${alert.categoryName} budget`
+              : `You've used 80% of your ${alert.categoryName} budget`,
+          actionLabel: 'View',
+          onAction: () => router.navigate('/budgets'),
+        });
+      }
     } catch (e) {
       if (e instanceof ValidationError) {
         setErrors(Object.keys(e.fieldErrors).length ? e.fieldErrors : { form: e.message });
