@@ -29,9 +29,11 @@ function RootStack() {
           headerTintColor: colors.textPrimary,
           headerTitleStyle: { fontFamily: fonts.semibold, fontSize: 17 },
           headerShadowVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        {/* The title names the back button on pushed screens ("Pitaka, back", not "(tabs)"). */}
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Pitaka' }} />
         <Stack.Screen name="add" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="wallets/index" options={{ title: 'Wallets' }} />
         <Stack.Screen name="wallets/new" options={{ title: 'New wallet' }} />
@@ -39,6 +41,8 @@ function RootStack() {
         <Stack.Screen name="categories/index" options={{ title: 'Categories' }} />
         <Stack.Screen name="categories/new" options={{ title: 'New category' }} />
         <Stack.Screen name="categories/[id]" options={{ title: 'Edit category' }} />
+        <Stack.Screen name="budget/[categoryId]" options={{ title: 'Budget' }} />
+        <Stack.Screen name="summary" options={{ title: 'Monthly summary' }} />
       </Stack>
     </>
   );

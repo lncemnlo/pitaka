@@ -1,6 +1,6 @@
 # Pitaka — Progress
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## Phases
 
@@ -9,7 +9,7 @@ Last updated: 2026-11-30
 | 1. Requirements & planning | Approved | `docs/SPEC.md` |
 | 2. Architecture | Not started | |
 | 3. UI/UX design | Direction chosen, design system written | `docs/DESIGN.md` (Hatinggabi) |
-| 4. Development | In progress | M0, M1, M2 done |
+| 4. Development | In progress | M0–M3 done |
 | 5. Testing & QA | Not started | |
 | 6. Security review | Not started | |
 | 7. Documentation | Not started | |
@@ -22,7 +22,7 @@ Last updated: 2026-11-30
 | M0 | Setup | Done | 2026-11-30 | Expo SDK 58 app shell, tabs + Quick add placeholder, design tokens, ESLint/Prettier/Jest, CI workflow. 34 tests pass; expo-doctor 20/20; checked in browser at 375×812. Not yet run on a physical phone. |
 | M1 | Data layer, wallets, categories | Done | 2026-11-30 | SQLite + Drizzle with a migration that enforces money rules via CHECK constraints; money utilities; wallet and category repositories with validation and archive/delete rules; computed balances; first-run seed; Home balance header with hide toggle and wallet card carousel; wallet and category list/add/edit screens. 107 tests pass. Checked in browser at 375×812: seed, add/edit/archive/restore/delete wallet, last-wallet rules, hide amounts, add/duplicate/hide category, income tab. Not yet run on a physical phone. |
 | M2 | Transactions | Done | 2026-11-30 | Quick add (keypad, expense/income/transfer, most-used categories first, wallet picker, day stepper, note) for adding and editing; transaction repository with cross-table rules; Activity screen with month switcher, spent/income totals, search, wallet and category filters, list grouped by day with daily net; delete with Undo toast; Home "Recent" list. 146 tests pass. Checked in browser at 375×812: empty-amount error, expense, income, transfer (missing destination caught), balances and total, edit, delete + undo, search, wallet filter. Not yet run on a physical phone. |
-| M3 | Budgets and summary | Pending | | |
+| M3 | Budgets and summary | Done | 2026-12-01 | Budgets table (one monthly budget per expense category, repeating every month); Budgets tab with month switcher, total left, per-category progress bars (mint → amber at 80% → red at 100%, always with "₱X left" / "Over by ₱X" text) and the categories without a budget; set/edit/remove budget screen; 80% and 100% alerts after saving an expense, once per category per month; Home "Spent this month" card against the budget; Monthly summary (income vs spending, spending per day, spending per category). 162 tests pass. Checked in browser at 375×812: empty budget error, set/edit/remove budget, 80% and 100% alerts and their View button, over-budget text, previous month, summary charts. Not yet run on a physical phone. |
 | M4 | Bills, lock, export | Pending | | |
 | M5 | v1 release | Pending | | |
 | M6 | Backend foundation | Pending | | |
@@ -51,12 +51,17 @@ Last updated: 2026-11-30
 - 2026-11-30 — M2: delete happens from the edit screen with a 5-second Undo, instead of swipe-to-delete. Swipe can be added later with react-native-gesture-handler.
 - 2026-11-30 — M2: a transaction keeps working if its wallet or category is archived later; new transactions can only use active ones.
 - 2026-11-30 — Added `.gitattributes` (LF everywhere) after Windows checkouts broke the Prettier check.
+- 2026-12-01 — Code is pushed to GitHub (lncemnlo/pitaka) about once a day, each push a tested, working step.
+- 2026-12-01 — M3: charts are drawn with plain Views instead of a chart library. Bars are all the summary needs; there's no native dependency, it works in Expo Go and on web, and each chart has a text summary for screen readers.
+- 2026-12-01 — M3: budget alerts are in-app messages for now. FR-09's phone notifications come with bill reminders in M4, which needs expo-notifications anyway. Alerts already shown are remembered per category per month, so each fires once.
+- 2026-12-01 — M3: a budget has one amount that applies to every month; changing it also changes how past months look. Budget history isn't kept.
+- 2026-12-01 — Pushed screens' back button was announced as "(tabs), back"; the tab group now has the title "Pitaka".
 
 ## Known issues / limitations
 
-- Budgets and bills screens are placeholders until M3–M4; each says which milestone fills it.
+- Bills, app lock and export arrive in M4; budget alerts are in-app only until then.
 - The transactions list renders a whole month at once (no virtualisation). Fine for personal use; revisit if a month gets into the thousands of entries.
-- Web preview only: data doesn't survive a dev server restart. Android stores it on the device. Web isn't a release target.
+- Web preview only: data is kept in the browser. On 2026-11-30 it seemed lost after a dev server restart; on 2026-12-01 it survived one. Android stores it on the device; web isn't a release target.
 - Web preview only: after many code edits the dev server can return HTTP 500 ("unknown module") until restarted.
 - No license chosen yet (the Expo template's license was removed because it named Expo as the copyright holder).
 - Not yet tested on a physical Android phone (only in the browser preview).

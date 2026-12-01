@@ -155,7 +155,7 @@ Existing budget apps are often subscription-based, cluttered or built around for
 | Navigation | Expo Router | File-based routing, the Expo default |
 | Local database | **SQLite (expo-sqlite) + Drizzle ORM** | Relational data with typed schema and migrations on the phone |
 | Forms and validation | React Hook Form + Zod | Same Zod schemas validate forms and import data |
-| Charts | A lightweight React Native chart library (chosen in M3) | |
+| Charts | Plain React Native Views (decided in M3: simple bars, no chart library needed) | |
 | Native features | expo-notifications, expo-local-authentication, expo-camera / image-picker, expo-sharing, expo-secure-store | |
 | Backend (v2) | **Python FastAPI** + SQLAlchemy 2 + Alembic + Pydantic | Matches the most common junior stack in my job research (Proseso, Torero) |
 | Server database (v2) | **PostgreSQL** | |

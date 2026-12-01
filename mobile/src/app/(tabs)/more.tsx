@@ -24,7 +24,8 @@ export default function MoreScreen() {
         />
       </View>
       <AppText variant="caption" tone="textMuted" style={styles.note}>
-        Bills, app lock, export and theme settings arrive in milestone M4.
+        Bills, app lock, export and theme settings arrive in milestone M4. Budgets and the monthly
+        summary are on the Budgets tab.
       </AppText>
     </Screen>
   );

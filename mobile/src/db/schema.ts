@@ -107,6 +107,31 @@ export const transactions = sqliteTable(
   ],
 );
 
+/**
+ * A monthly spending limit for one expense category (FR-08). It applies to every month
+ * until changed, so there is one active row per category.
+ */
+export const budgets = sqliteTable(
+  'budgets',
+  {
+    id: text('id').primaryKey(),
+    categoryId: text('category_id')
+      .notNull()
+      .references(() => categories.id),
+    amountCentavos: integer('amount_centavos').notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    check(
+      'budgets_amount',
+      sql`${t.amountCentavos} > 0 and ${t.amountCentavos} <= ${sql.raw(String(MAX_AMOUNT_CENTAVOS))}`,
+    ),
+    uniqueIndex('budgets_category_unique')
+      .on(t.categoryId)
+      .where(sql`${t.deletedAt} is null`),
+  ],
+);
+
 /** Local-only key/value settings (never synced). */
 export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
@@ -116,5 +141,6 @@ export const settings = sqliteTable('settings', {
 export type Wallet = typeof wallets.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;
+export type Budget = typeof budgets.$inferSelect;
 export type WalletType = (typeof WALLET_TYPES)[number];
 export type CategoryKind = (typeof CATEGORY_KINDS)[number];
