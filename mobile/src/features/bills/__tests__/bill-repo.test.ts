@@ -3,9 +3,11 @@
  */
 import { eq } from 'drizzle-orm';
 
+import { subscribeToChanges } from '@/db/changes';
 import { bills } from '@/db/schema';
 import { seedDefaults } from '@/db/seed';
 import { listCategories, setCategoryArchived } from '@/features/categories/category-repo';
+import { getTransaction, listTransactions } from '@/features/transactions/transaction-repo';
 import {
   createWallet,
   listWalletBalances,
@@ -19,7 +21,9 @@ import {
   deleteBill,
   isPaidFor,
   listBills,
+  markBillPaid,
   setBillActive,
+  unmarkBillPaid,
   updateBill,
   type BillInput,
 } from '../bill-repo';
@@ -223,6 +227,147 @@ describe('listBills', () => {
       'Rent',
       'Water',
     ]);
+  });
+});
+
+describe('markBillPaid', () => {
+  const nov = { year: 2026, month: 10 };
+
+  function transactionCount() {
+    return listTransactions(t.db).length;
+  }
+  function paidMonth(id: string) {
+    return listBills(t.db, { includeInactive: true }).find((b) => b.id === id)?.lastPaidMonth;
+  }
+  function balance() {
+    return listWalletBalances(t.db).find((w) => w.id === cash)!.balanceCentavos;
+  }
+
+  it('creates the expense from the bill and marks the month paid', () => {
+    const bill = createBill(t.db, input());
+    const tx = markBillPaid(t.db, bill.id, nov);
+    expect(tx).toMatchObject({
+      type: 'expense',
+      amountCentavos: 250000,
+      walletId: cash,
+      categoryId: food,
+      note: 'Electricity',
+      source: 'bill',
+      billId: bill.id,
+      deletedAt: null,
+    });
+    expect(getTransaction(t.db, tx.id)).toEqual(tx);
+    const [saved] = listBills(t.db);
+    expect(saved.lastPaidMonth).toBe('2026-11');
+    expect(isPaidFor(saved, nov)).toBe(true);
+    expect(isPaidFor(saved, { year: 2026, month: 9 })).toBe(false);
+    expect(isPaidFor(saved, { year: 2026, month: 11 })).toBe(false);
+    expect(isPaidFor(saved, { year: 2025, month: 10 })).toBe(false);
+  });
+
+  it('lets overrides win', () => {
+    const other = createWallet(t.db, {
+      name: 'GCash',
+      type: 'ewallet',
+      color: 'graphite',
+      icon: 'cash-outline',
+      openingBalanceCentavos: 0,
+    });
+    const bill = createBill(t.db, input());
+    const tx = markBillPaid(t.db, bill.id, nov, {
+      amountCentavos: 123456,
+      walletId: other.id,
+      categoryId: transport,
+      note: 'Partial',
+      occurredAt: 1_700_000_000_000,
+    });
+    expect(tx).toMatchObject({
+      amountCentavos: 123456,
+      walletId: other.id,
+      categoryId: transport,
+      note: 'Partial',
+      occurredAt: 1_700_000_000_000,
+      source: 'bill',
+      billId: bill.id,
+    });
+  });
+
+  it('refuses the same month twice, then allows the next month', () => {
+    const bill = createBill(t.db, input());
+    markBillPaid(t.db, bill.id, nov);
+    expect(() => markBillPaid(t.db, bill.id, nov)).toThrow(ValidationError);
+    expect(transactionCount()).toBe(1);
+    expect(() => markBillPaid(t.db, bill.id, { year: 2026, month: 11 })).not.toThrow();
+    expect(transactionCount()).toBe(2);
+    expect(paidMonth(bill.id)).toBe('2026-12');
+  });
+
+  it('refuses an inactive or deleted bill', () => {
+    const inactive = createBill(t.db, input());
+    setBillActive(t.db, inactive.id, false);
+    expect(() => markBillPaid(t.db, inactive.id, nov)).toThrow(ValidationError);
+
+    const deleted = createBill(t.db, input({ name: 'Water' }));
+    deleteBill(t.db, deleted.id);
+    expect(() => markBillPaid(t.db, deleted.id, nov)).toThrow('Bill not found');
+    expect(transactionCount()).toBe(0);
+  });
+
+  it('leaves nothing behind when an override fails validation', () => {
+    const archived = createWallet(t.db, {
+      name: 'Old',
+      type: 'cash',
+      color: 'graphite',
+      icon: 'cash-outline',
+      openingBalanceCentavos: 0,
+    });
+    setWalletArchived(t.db, archived.id, true);
+    const bill = createBill(t.db, input());
+    const events: string[] = [];
+    const unsubscribe = subscribeToChanges((tables) => events.push(...tables));
+
+    for (const overrides of [
+      { walletId: archived.id },
+      { amountCentavos: 0 },
+      { categoryId: salary },
+    ]) {
+      expect(() => markBillPaid(t.db, bill.id, nov, overrides)).toThrow(ValidationError);
+      expect(transactionCount()).toBe(0);
+      expect(paidMonth(bill.id)).toBeNull();
+    }
+    unsubscribe();
+    expect(events).toEqual([]);
+  });
+
+  it('lowers the wallet balance by the amount', () => {
+    const bill = createBill(t.db, input());
+    const before = balance();
+    markBillPaid(t.db, bill.id, nov);
+    expect(balance()).toBe(before - 250000);
+  });
+
+  it('emits transactions and bills changes', () => {
+    const bill = createBill(t.db, input());
+    const events: string[] = [];
+    const unsubscribe = subscribeToChanges((tables) => events.push(...tables));
+    markBillPaid(t.db, bill.id, nov);
+    unsubscribe();
+    expect(events.sort()).toEqual(['bills', 'transactions']);
+  });
+});
+
+describe('unmarkBillPaid', () => {
+  it('clears the paid month and keeps the expense', () => {
+    const bill = createBill(t.db, input());
+    const month = { year: 2026, month: 10 };
+    const tx = markBillPaid(t.db, bill.id, month);
+    unmarkBillPaid(t.db, bill.id);
+    expect(listBills(t.db)[0].lastPaidMonth).toBeNull();
+    expect(getTransaction(t.db, tx.id)).toBeDefined();
+  });
+
+  it('throws for an unknown bill', () => {
+    expect(() => unmarkBillPaid(t.db, 'nope')).toThrow('Bill not found');
   });
 });
 

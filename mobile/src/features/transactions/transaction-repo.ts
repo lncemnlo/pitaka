@@ -104,20 +104,35 @@ function validate(db: Db, input: TransactionInput, existing?: Transaction): Pars
   return data;
 }
 
-export function createTransaction(db: Db, input: TransactionInput): Transaction {
-  const data = validate(db, input);
-  const ts = now();
-  const row: Transaction = {
-    id: newId(),
-    ...data,
+/**
+ * Validate and build a new transaction row without saving it, so a caller can insert it
+ * inside its own database transaction (e.g. marking a bill paid).
+ */
+export function buildTransactionRow(
+  db: Db,
+  input: TransactionInput,
+  origin: { source: Transaction['source']; billId: string | null } = {
     source: 'manual',
     billId: null,
+  },
+): Transaction {
+  const data = validate(db, input);
+  const ts = now();
+  return {
+    id: newId(),
+    ...data,
+    source: origin.source,
+    billId: origin.billId,
     createdAt: ts,
     updatedAt: ts,
     deletedAt: null,
   };
+}
+
+export function createTransaction(db: Db, input: TransactionInput): Transaction {
+  const row = buildTransactionRow(db, input);
   db.insert(transactions).values(row).run();
-  setSetting(db, LAST_WALLET_KEY, data.walletId);
+  setSetting(db, LAST_WALLET_KEY, row.walletId);
   emitChange('transactions');
   return row;
 }

@@ -2,8 +2,17 @@ import { and, asc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { emitChange } from '@/db/changes';
-import { bills, categories, MAX_AMOUNT_CENTAVOS, wallets, type Bill } from '@/db/schema';
+import {
+  bills,
+  categories,
+  MAX_AMOUNT_CENTAVOS,
+  transactions,
+  wallets,
+  type Bill,
+  type Transaction,
+} from '@/db/schema';
 import type { Db } from '@/db/types';
+import { buildTransactionRow } from '@/features/transactions/transaction-repo';
 import type { MonthRef } from '@/lib/dates';
 import { fromZodIssues, NotFoundError, ValidationError } from '@/lib/errors';
 import { newId, now } from '@/lib/ids';
@@ -129,4 +138,64 @@ function monthKey({ year, month }: MonthRef): string {
 /** True when the bill was marked paid for that month. `month.month` is 0–11. */
 export function isPaidFor(bill: Pick<Bill, 'lastPaidMonth'>, month: MonthRef): boolean {
   return bill.lastPaidMonth === monthKey(month);
+}
+
+export type BillPaymentOverrides = {
+  amountCentavos?: number;
+  walletId?: string;
+  categoryId?: string;
+  note?: string;
+  occurredAt?: number;
+};
+
+/**
+ * FR-11: record the bill as an expense and mark the month paid, in one database transaction.
+ * Overrides win over the bill's own values. The quick-add default wallet is left alone.
+ */
+export function markBillPaid(
+  db: Db,
+  billId: string,
+  month: MonthRef,
+  overrides: BillPaymentOverrides = {},
+): Transaction {
+  const bill = getActive(db, billId);
+  if (!bill.active) {
+    throw new ValidationError('This bill is turned off');
+  }
+  if (isPaidFor(bill, month)) {
+    throw new ValidationError('This bill is already paid for that month');
+  }
+
+  const row = db.transaction((tx) => {
+    const txDb = tx as unknown as Db;
+    const expense = buildTransactionRow(
+      txDb,
+      {
+        type: 'expense',
+        amountCentavos: overrides.amountCentavos ?? bill.amountCentavos,
+        walletId: overrides.walletId ?? bill.walletId,
+        categoryId: overrides.categoryId ?? bill.categoryId,
+        note: overrides.note ?? bill.name,
+        occurredAt: overrides.occurredAt ?? now(),
+      },
+      { source: 'bill', billId: bill.id },
+    );
+    txDb.insert(transactions).values(expense).run();
+    txDb
+      .update(bills)
+      .set({ lastPaidMonth: monthKey(month), updatedAt: now() })
+      .where(eq(bills.id, bill.id))
+      .run();
+    return expense;
+  });
+
+  emitChange('transactions', 'bills');
+  return row;
+}
+
+/** Clear the paid month. The expense stays; the user deletes it separately if they want. */
+export function unmarkBillPaid(db: Db, billId: string): void {
+  getActive(db, billId);
+  db.update(bills).set({ lastPaidMonth: null, updatedAt: now() }).where(eq(bills.id, billId)).run();
+  emitChange('bills');
 }
