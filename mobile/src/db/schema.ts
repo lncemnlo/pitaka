@@ -132,6 +132,43 @@ export const budgets = sqliteTable(
   ],
 );
 
+/**
+ * A recurring bill (FR-10). `due_day` is 1–31; short months use their last day (handled in
+ * features/bills/due-dates.ts). `last_paid_month` is 'YYYY-MM' of the latest month marked paid.
+ */
+export const bills = sqliteTable(
+  'bills',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    amountCentavos: integer('amount_centavos').notNull(),
+    walletId: text('wallet_id')
+      .notNull()
+      .references(() => wallets.id),
+    categoryId: text('category_id')
+      .notNull()
+      .references(() => categories.id),
+    dueDay: integer('due_day').notNull(),
+    remindDaysBefore: integer('remind_days_before').notNull().default(1),
+    lastPaidMonth: text('last_paid_month'),
+    active: integer('active', { mode: 'boolean' }).notNull().default(true),
+    ...timestamps,
+  },
+  (t) => [
+    check(
+      'bills_amount',
+      sql`${t.amountCentavos} > 0 and ${t.amountCentavos} <= ${sql.raw(String(MAX_AMOUNT_CENTAVOS))}`,
+    ),
+    check('bills_due_day', sql`${t.dueDay} between 1 and 31`),
+    check('bills_remind_days', sql`${t.remindDaysBefore} between 0 and 7`),
+    check('bills_name_length', sql`length(${t.name}) between 1 and 60`),
+    check(
+      'bills_last_paid_month',
+      sql`${t.lastPaidMonth} is null or ${t.lastPaidMonth} glob '[0-9][0-9][0-9][0-9]-[0-1][0-9]'`,
+    ),
+  ],
+);
+
 /** Local-only key/value settings (never synced). */
 export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
@@ -142,5 +179,7 @@ export type Wallet = typeof wallets.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;
 export type Budget = typeof budgets.$inferSelect;
+export type Bill = typeof bills.$inferSelect;
+export type NewBill = typeof bills.$inferInsert;
 export type WalletType = (typeof WALLET_TYPES)[number];
 export type CategoryKind = (typeof CATEGORY_KINDS)[number];

@@ -1,0 +1,21 @@
+CREATE TABLE `bills` (
+	`id` text PRIMARY KEY NOT NULL,
+	`name` text NOT NULL,
+	`amount_centavos` integer NOT NULL,
+	`wallet_id` text NOT NULL,
+	`category_id` text NOT NULL,
+	`due_day` integer NOT NULL,
+	`remind_days_before` integer DEFAULT 1 NOT NULL,
+	`last_paid_month` text,
+	`active` integer DEFAULT true NOT NULL,
+	`created_at` integer NOT NULL,
+	`updated_at` integer NOT NULL,
+	`deleted_at` integer,
+	FOREIGN KEY (`wallet_id`) REFERENCES `wallets`(`id`) ON UPDATE no action ON DELETE no action,
+	FOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON UPDATE no action ON DELETE no action,
+	CONSTRAINT "bills_amount" CHECK("bills"."amount_centavos" > 0 and "bills"."amount_centavos" <= 1000000000),
+	CONSTRAINT "bills_due_day" CHECK("bills"."due_day" between 1 and 31),
+	CONSTRAINT "bills_remind_days" CHECK("bills"."remind_days_before" between 0 and 7),
+	CONSTRAINT "bills_name_length" CHECK(length("bills"."name") between 1 and 60),
+	CONSTRAINT "bills_last_paid_month" CHECK("bills"."last_paid_month" is null or "bills"."last_paid_month" glob '[0-9][0-9][0-9][0-9]-[0-1][0-9]')
+);
