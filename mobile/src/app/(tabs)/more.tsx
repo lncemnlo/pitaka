@@ -22,10 +22,16 @@ export default function MoreScreen() {
           icon="pricetags-outline"
           onPress={() => router.push('/categories')}
         />
+        <ListRow
+          title="Bills"
+          subtitle="Due dates, reminders and payments"
+          icon="receipt-outline"
+          onPress={() => router.push('/bills')}
+        />
       </View>
       <AppText variant="caption" tone="textMuted" style={styles.note}>
-        Bills, app lock, export and theme settings arrive in milestone M4. Budgets and the monthly
-        summary are on the Budgets tab.
+        App lock, export and theme settings arrive in milestone M4. Budgets and the monthly summary
+        are on the Budgets tab.
       </AppText>
     </Screen>
   );
