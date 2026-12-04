@@ -1,15 +1,24 @@
 import type { ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import migrations from '../../drizzle/migrations';
 
 import { AppText } from '@/components/app-text';
+import { getDemoFlag } from '@/features/demo/demo-mode';
 import { useTheme } from '@/theme/theme-context';
 import { spacing } from '@/theme/tokens';
 
-import { openAppDatabase } from './client';
+import { closeAppDatabase, getDbKind, openAppDatabase, type DbKind } from './client';
 import type * as schema from './schema';
 import { seedDefaults } from './seed';
 import type { Db } from './types';
@@ -70,30 +79,61 @@ function Migrated({
   return <>{children}</>;
 }
 
+const DbKindContext = createContext<DbKind>('real');
+const ReloadContext = createContext<() => void>(() => undefined);
+
+/** Which database the app is on: 'demo' means sample data (show a banner). */
+export function useDbKind(): DbKind {
+  return useContext(DbKindContext);
+}
+
+/** Re-read the demo flag and reopen the matching database. Call after entering or exiting demo mode. */
+export function useReloadDatabase(): () => void {
+  return useContext(ReloadContext);
+}
+
 /** Opens the database, applies pending migrations and first-run data, then shows the app. */
 export function DatabaseProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<{
     opened?: Awaited<ReturnType<typeof openAppDatabase>>;
+    kind?: DbKind;
     error?: Error;
   }>({});
+  const [generation, setGeneration] = useState(0);
+  const reload = useCallback(() => {
+    setState({});
+    setGeneration((g) => g + 1);
+  }, []);
 
   useEffect(() => {
-    openAppDatabase().then(
-      (opened) => setState({ opened }),
-      (error: Error) => setState({ error }),
-    );
-  }, []);
+    // The flag lives outside both databases; a demo file without it is never opened.
+    const kind: DbKind = getDemoFlag() ? 'demo' : 'real';
+    // Switching closes the other database first (enterDemoMode/exitDemoMode do this); a
+    // leftover connection of the other kind is closed here as a safety net.
+    const ready = getDbKind() === kind ? Promise.resolve() : closeAppDatabase();
+    ready
+      .then(() => openAppDatabase(kind))
+      .then(
+        (opened) => setState({ opened, kind }),
+        (error: Error) => setState({ error }),
+      );
+  }, [generation]);
 
   if (state.error) {
     return <Failure error={state.error} />;
   }
-  if (!state.opened) {
+  if (!state.opened || !state.kind) {
     return <Loading />;
   }
   return (
-    <Migrated db={state.opened.db} expoDb={state.opened.expoDb}>
-      {children}
-    </Migrated>
+    <ReloadContext.Provider value={reload}>
+      <DbKindContext.Provider value={state.kind}>
+        {/* Keyed by kind so a switch remounts the whole tree on the new database. */}
+        <Migrated key={state.kind} db={state.opened.db} expoDb={state.opened.expoDb}>
+          {children}
+        </Migrated>
+      </DbKindContext.Provider>
+    </ReloadContext.Provider>
   );
 }
 
