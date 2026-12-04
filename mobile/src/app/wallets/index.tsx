@@ -8,19 +8,39 @@ import { MoneyText } from '@/components/money-text';
 import { Screen } from '@/components/screen';
 import { useDbQuery } from '@/db/use-db-query';
 import { useHideAmounts } from '@/features/settings/use-hide-amounts';
-import { WALLET_TYPE_LABELS, walletColorHex } from '@/features/wallets/wallet-options';
-import { listWalletBalances, type WalletWithBalance } from '@/features/wallets/wallet-repo';
+import { WALLET_TYPE_LABELS } from '@/features/wallets/wallet-options';
+import { resolveWalletLook } from '@/features/wallets/wallet-presets';
+import {
+  availableCreditCentavos,
+  listWalletBalances,
+  type WalletWithBalance,
+} from '@/features/wallets/wallet-repo';
+import { formatPeso, HIDDEN_AMOUNT } from '@/lib/money';
 import { spacing } from '@/theme/tokens';
 
 function WalletRow({ wallet, hidden }: { wallet: WalletWithBalance; hidden: boolean }) {
+  const isCredit = wallet.type === 'credit';
+  const available = availableCreditCentavos(wallet);
   return (
     <ListRow
       title={wallet.name}
-      subtitle={WALLET_TYPE_LABELS[wallet.type]}
+      subtitle={
+        isCredit && available !== null && !hidden
+          ? `${WALLET_TYPE_LABELS[wallet.type]} · Available ${formatPeso(available)}`
+          : WALLET_TYPE_LABELS[wallet.type]
+      }
       icon={wallet.icon as never}
-      iconBackground={walletColorHex(wallet.color)}
+      iconBackground={resolveWalletLook(wallet.color, wallet.presetId).solid}
       muted={wallet.archived}
-      right={<MoneyText centavos={wallet.balanceCentavos} hidden={hidden} />}
+      right={
+        isCredit ? (
+          <AppText variant="bodyStrong">
+            {hidden ? HIDDEN_AMOUNT : `Owed ${formatPeso(Math.max(0, -wallet.balanceCentavos))}`}
+          </AppText>
+        ) : (
+          <MoneyText centavos={wallet.balanceCentavos} hidden={hidden} />
+        )
+      }
       onPress={() => router.push({ pathname: '/wallets/[id]', params: { id: wallet.id } })}
     />
   );

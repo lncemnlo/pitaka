@@ -1,4 +1,4 @@
-import type { WalletType } from '@/db/schema';
+import type { CARD_NETWORKS, WalletType } from '@/db/schema';
 import { walletCardColors, type WalletCardColor } from '@/theme/tokens';
 
 export const WALLET_TYPE_LABELS: Record<WalletType, string> = {
@@ -6,6 +6,7 @@ export const WALLET_TYPE_LABELS: Record<WalletType, string> = {
   ewallet: 'E-wallet',
   bank: 'Bank',
   other: 'Other',
+  credit: 'Credit card',
 };
 
 /** Ionicons names a wallet can use. Validated on write. */
@@ -27,6 +28,7 @@ export const DEFAULT_ICON_FOR_TYPE: Record<WalletType, WalletIcon> = {
   ewallet: 'phone-portrait-outline',
   bank: 'business-outline',
   other: 'wallet-outline',
+  credit: 'card-outline',
 };
 
 export const WALLET_COLOR_KEYS = Object.keys(walletCardColors) as [
@@ -41,6 +43,14 @@ export const WALLET_COLOR_LABELS: Record<WalletCardColor, string> = {
   forest: 'Forest',
   wine: 'Wine',
   teal: 'Teal',
+};
+
+/** Card networks as plain text on a card (no network logos). */
+export const CARD_NETWORK_LABELS: Record<(typeof CARD_NETWORKS)[number], string> = {
+  visa: 'VISA',
+  mastercard: 'Mastercard',
+  jcb: 'JCB',
+  amex: 'AMEX',
 };
 
 /** Hex for a stored colour key, falling back to graphite for unknown values. */

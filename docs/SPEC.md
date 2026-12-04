@@ -43,7 +43,7 @@ Existing budget apps are often subscription-based, cluttered or built around for
 - US-05 As a user, I can add a note and change the date of a transaction.
 
 **Wallets and categories**
-- US-06 As a user, I can create wallets (Cash, GCash, Maya, BPI…) with a starting balance, and see each balance plus a total.
+- US-06 As a user, I can create wallets (Cash, GCash, Maya, BPI…) with a starting balance, and see each balance plus a total. I can start from a preset (a Philippine e-wallet, bank or credit card, names only, no logos) and still edit every field. A preset gives the card a brand-inspired gradient (colours only, no logos or copied artwork); bank and credit cards also show a drawn chip, an optional "•••• 1234" (last 4 digits only, never the full number) and an optional network name as plain text. A credit card is a wallet whose balance is money owed: I enter what I owe, optionally a credit limit, and see "Owed" and "Available". Payments are transfers into the card, and the total counts cards as negative.
 - US-07 As a user, I get sensible default categories and can add, rename or hide my own.
 
 **Budgets and insight**
@@ -170,8 +170,11 @@ Existing budget apps are often subscription-based, cluttered or built around for
 All IDs are UUIDs generated on the phone, so records can be created offline and synced later. Every syncable table has `created_at`, `updated_at` and `deleted_at`.
 
 ```
-wallets       id, name, type (cash|ewallet|bank|other), color, icon,
-              opening_balance_centavos, archived, sort_order
+wallets       id, name, type (cash|ewallet|bank|other|credit), color, icon,
+              opening_balance_centavos (negative = owed, credit cards only),
+              credit_limit_centavos (credit cards only, optional), archived, sort_order,
+              preset_id (optional), card_network (visa|mastercard|jcb|amex, bank/credit only),
+              last4 (4 digits, bank/credit only); color may be 'brand' when preset_id is set
 
 categories    id, name, kind (expense|income), icon, color,
               is_default, archived, sort_order

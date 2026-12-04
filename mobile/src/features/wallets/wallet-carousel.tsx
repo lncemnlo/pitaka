@@ -13,7 +13,7 @@ import { useTheme } from '@/theme/theme-context';
 import { spacing } from '@/theme/tokens';
 
 import { AddWalletCard, WalletCard } from './wallet-card';
-import type { WalletWithBalance } from './wallet-repo';
+import { availableCreditCentavos, type WalletWithBalance } from './wallet-repo';
 
 const GAP = spacing.md;
 
@@ -54,7 +54,11 @@ export function WalletCarousel({
             type={w.type}
             icon={w.icon}
             color={w.color}
+            presetId={w.presetId}
+            cardNetwork={w.cardNetwork}
+            last4={w.last4}
             balanceCentavos={w.balanceCentavos}
+            availableCentavos={availableCreditCentavos(w)}
             hidden={hidden}
             width={cardWidth}
             onPress={() => router.push({ pathname: '/wallets/[id]', params: { id: w.id } })}

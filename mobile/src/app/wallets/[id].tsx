@@ -12,6 +12,7 @@ import { useDbQuery } from '@/db/use-db-query';
 import { RuleError } from '@/lib/errors';
 import { WalletForm } from '@/features/wallets/wallet-form';
 import type { WalletIcon } from '@/features/wallets/wallet-options';
+import { BRAND_COLOR } from '@/features/wallets/wallet-presets';
 import {
   countWalletTransactions,
   deleteWallet,
@@ -62,9 +63,13 @@ export default function EditWalletScreen() {
         initial={{
           name: wallet.name,
           type: wallet.type,
-          color: wallet.color as WalletCardColor,
+          color: wallet.color as WalletCardColor | typeof BRAND_COLOR,
           icon: wallet.icon as WalletIcon,
           openingBalanceCentavos: wallet.openingBalanceCentavos,
+          creditLimitCentavos: wallet.creditLimitCentavos,
+          presetId: wallet.presetId,
+          cardNetwork: wallet.cardNetwork,
+          last4: wallet.last4,
         }}
         onSubmit={(input) => {
           updateWallet(getDb(), wallet.id, input);

@@ -22,6 +22,13 @@
       "when": 1796180000000,
       "tag": "0002_bills",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796266400000,
+      "tag": "0003_credit_cards",
+      "breakpoints": true
     }
   ]
 }

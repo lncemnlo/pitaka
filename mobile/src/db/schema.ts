@@ -13,7 +13,8 @@ import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-o
 /** ₱10,000,000.00 in centavos: the largest amount the app accepts (FR-02). */
 export const MAX_AMOUNT_CENTAVOS = 1_000_000_000;
 
-export const WALLET_TYPES = ['cash', 'ewallet', 'bank', 'other'] as const;
+export const WALLET_TYPES = ['cash', 'ewallet', 'bank', 'other', 'credit'] as const;
+export const CARD_NETWORKS = ['visa', 'mastercard', 'jcb', 'amex'] as const;
 export const CATEGORY_KINDS = ['expense', 'income'] as const;
 export const TRANSACTION_TYPES = ['expense', 'income', 'transfer'] as const;
 export const TRANSACTION_SOURCES = ['manual', 'bill', 'receipt_scan'] as const;
@@ -32,17 +33,42 @@ export const wallets = sqliteTable(
     type: text('type', { enum: WALLET_TYPES }).notNull(),
     color: text('color').notNull(),
     icon: text('icon').notNull(),
+    /** Negative for a credit card (money owed); 0 or more for every other type. */
     openingBalanceCentavos: integer('opening_balance_centavos').notNull().default(0),
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
     sortOrder: integer('sort_order').notNull().default(0),
     ...timestamps,
+    /** Credit cards only: the card's limit. Null when unknown or not a credit card. */
+    creditLimitCentavos: integer('credit_limit_centavos'),
+    /** The bank / e-wallet preset this wallet started from (wallet-presets.ts). Null for custom wallets. */
+    presetId: text('preset_id'),
+    /** Bank and credit wallets only: shown as plain text on the card. */
+    cardNetwork: text('card_network', { enum: CARD_NETWORKS }),
+    /** Bank and credit wallets only: the last 4 digits, to tell cards apart. Never the full number. */
+    last4: text('last4'),
   },
   (t) => [
     check('wallets_name_length', sql`length(trim(${t.name})) between 1 and 40`),
-    check('wallets_type', sql`${t.type} in ('cash', 'ewallet', 'bank', 'other')`),
+    check('wallets_type', sql`${t.type} in ('cash', 'ewallet', 'bank', 'other', 'credit')`),
     check(
       'wallets_opening_balance',
-      sql`${t.openingBalanceCentavos} between 0 and ${sql.raw(String(MAX_AMOUNT_CENTAVOS))}`,
+      sql`(${t.type} = 'credit' and ${t.openingBalanceCentavos} between -${sql.raw(String(MAX_AMOUNT_CENTAVOS))} and 0)
+        or (${t.type} <> 'credit' and ${t.openingBalanceCentavos} between 0 and ${sql.raw(String(MAX_AMOUNT_CENTAVOS))})`,
+    ),
+    check(
+      'wallets_credit_limit',
+      sql`${t.creditLimitCentavos} is null
+        or (${t.type} = 'credit' and ${t.creditLimitCentavos} between 1 and ${sql.raw(String(MAX_AMOUNT_CENTAVOS))})`,
+    ),
+    check(
+      'wallets_card_network',
+      sql`${t.cardNetwork} is null
+        or (${t.cardNetwork} in ('visa', 'mastercard', 'jcb', 'amex') and ${t.type} in ('bank', 'credit'))`,
+    ),
+    check(
+      'wallets_last4',
+      sql`${t.last4} is null
+        or (length(${t.last4}) = 4 and ${t.last4} not glob '*[^0-9]*' and ${t.type} in ('bank', 'credit'))`,
     ),
   ],
 );

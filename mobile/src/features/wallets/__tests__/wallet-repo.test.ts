@@ -6,6 +6,7 @@ import { RuleError, ValidationError } from '@/lib/errors';
 import { createTestDb, type TestDb } from '@/test-utils/test-db';
 
 import {
+  availableCreditCentavos,
   countWalletTransactions,
   createWallet,
   deleteWallet,
@@ -180,6 +181,192 @@ describe('archive and delete rules', () => {
   it('will not delete the only active wallet', () => {
     const c = createWallet(t.db, cash);
     expect(() => deleteWallet(t.db, c.id)).toThrow(RuleError);
+  });
+});
+
+describe('credit cards', () => {
+  const card: WalletInput = {
+    name: 'BDO Credit Card',
+    type: 'credit',
+    color: 'midnight',
+    icon: 'card-outline',
+    openingBalanceCentavos: -500000, // owes ₱5,000
+    creditLimitCentavos: 2000000, // ₱20,000 limit
+  };
+
+  function balanceOf(id: string) {
+    return listWalletBalances(t.db).find((w) => w.id === id)!;
+  }
+
+  it('shows money owed as a negative balance, with credit still available', () => {
+    const c = createWallet(t.db, card);
+    expect(balanceOf(c.id).balanceCentavos).toBe(-500000);
+    expect(availableCreditCentavos(balanceOf(c.id))).toBe(1500000);
+  });
+
+  it('has no available figure without a limit', () => {
+    const c = createWallet(t.db, { ...card, creditLimitCentavos: null });
+    expect(availableCreditCentavos(balanceOf(c.id))).toBeNull();
+    const d = createWallet(t.db, { ...card, name: 'Other card', creditLimitCentavos: undefined });
+    expect(d.creditLimitCentavos).toBeNull();
+  });
+
+  it('owes more after an expense and less after a transfer in (a payment)', () => {
+    const c = createWallet(t.db, card);
+    const bank = createWallet(t.db, {
+      ...gcash,
+      name: 'BDO',
+      type: 'bank',
+      openingBalanceCentavos: 1000000,
+    });
+    addTx('expense', 100000, c.id);
+    expect(balanceOf(c.id).balanceCentavos).toBe(-600000);
+    expect(availableCreditCentavos(balanceOf(c.id))).toBe(1400000);
+    addTx('transfer', 200000, bank.id, c.id);
+    expect(balanceOf(c.id).balanceCentavos).toBe(-400000);
+    expect(availableCreditCentavos(balanceOf(c.id))).toBe(1600000);
+  });
+
+  it('nets cards against other wallets in the total balance', () => {
+    createWallet(t.db, cash); // +2,340
+    createWallet(t.db, card); // −5,000
+    expect(totalBalance(listWalletBalances(t.db))).toBe(234000 - 500000);
+  });
+
+  it('refuses a positive amount owed on a card, with a field message', () => {
+    expect.assertions(2);
+    try {
+      createWallet(t.db, { ...card, openingBalanceCentavos: 100 });
+    } catch (e) {
+      expect(e).toBeInstanceOf(ValidationError);
+      expect((e as ValidationError).fieldErrors.openingBalanceCentavos).toMatch(/owed/i);
+    }
+  });
+
+  it('refuses a negative starting balance on other types', () => {
+    expect(() => createWallet(t.db, { ...cash, openingBalanceCentavos: -100 })).toThrow(
+      ValidationError,
+    );
+  });
+
+  it('refuses a limit on a non-credit wallet, and a limit below ₱0.01', () => {
+    const fieldError = (input: WalletInput) => {
+      try {
+        createWallet(t.db, input);
+      } catch (e) {
+        return (e as ValidationError).fieldErrors.creditLimitCentavos;
+      }
+      return undefined;
+    };
+    expect(fieldError({ ...cash, creditLimitCentavos: 100000 })).toMatch(/credit card/i);
+    expect(fieldError({ ...card, creditLimitCentavos: 0 })).toMatch(/more than/);
+    expect(fieldError({ ...card, creditLimitCentavos: 1_000_000_001 })).toMatch(/too large/);
+  });
+
+  it('refuses switching type to or from credit once there are transactions', () => {
+    const c = createWallet(t.db, card);
+    const w = createWallet(t.db, cash);
+    addTx('expense', 100, c.id);
+    addTx('expense', 100, w.id);
+    expect(() => updateWallet(t.db, c.id, { ...cash, name: 'BDO' })).toThrow(RuleError);
+    expect(() => updateWallet(t.db, w.id, { ...card, openingBalanceCentavos: 0 })).toThrow(
+      RuleError,
+    );
+    // Same type still saves.
+    expect(() => updateWallet(t.db, c.id, { ...card, name: 'BDO Gold' })).not.toThrow();
+  });
+
+  it('allows switching type to or from credit while there are no transactions', () => {
+    const w = createWallet(t.db, cash);
+    updateWallet(t.db, w.id, { ...card, openingBalanceCentavos: 0 });
+    expect(balanceOf(w.id).type).toBe('credit');
+    expect(balanceOf(w.id).creditLimitCentavos).toBe(2000000);
+
+    updateWallet(t.db, w.id, { ...card, type: 'bank', openingBalanceCentavos: 0 });
+    expect(balanceOf(w.id).type).toBe('bank');
+    expect(balanceOf(w.id).creditLimitCentavos).toBeNull();
+  });
+});
+
+describe('preset, card network and last 4', () => {
+  const bank: WalletInput = {
+    name: 'BDO',
+    type: 'bank',
+    color: 'brand',
+    icon: 'business-outline',
+    openingBalanceCentavos: 0,
+    presetId: 'bdo',
+    cardNetwork: 'visa',
+    last4: '1234',
+  };
+
+  function fieldError(input: WalletInput, field: string) {
+    try {
+      createWallet(t.db, input);
+    } catch (e) {
+      return (e as ValidationError).fieldErrors[field];
+    }
+    return undefined;
+  }
+
+  it('stores the preset, network and last 4 and reads them back', () => {
+    const w = createWallet(t.db, bank);
+    expect(w).toMatchObject({
+      presetId: 'bdo',
+      cardNetwork: 'visa',
+      last4: '1234',
+      color: 'brand',
+    });
+    const [row] = listWalletBalances(t.db);
+    expect(row).toMatchObject({ presetId: 'bdo', cardNetwork: 'visa', last4: '1234' });
+  });
+
+  it('defaults all three to null', () => {
+    expect(createWallet(t.db, cash)).toMatchObject({
+      presetId: null,
+      cardNetwork: null,
+      last4: null,
+    });
+  });
+
+  it('allows colour brand only with a known preset', () => {
+    expect(fieldError({ ...bank, presetId: null }, 'color')).toMatch(/brand/i);
+    expect(fieldError({ ...bank, presetId: 'not-a-preset' }, 'color')).toMatch(/brand/i);
+    expect(fieldError(bank, 'color')).toBeUndefined();
+  });
+
+  it('keeps the preset when a plain colour is picked', () => {
+    const w = createWallet(t.db, bank);
+    updateWallet(t.db, w.id, { ...bank, color: 'wine' });
+    expect(listWalletBalances(t.db)[0]).toMatchObject({ color: 'wine', presetId: 'bdo' });
+  });
+
+  it('accepts only exactly 4 digits for last 4', () => {
+    for (const bad of ['123', '12345', '12a4', '12 4']) {
+      expect(fieldError({ ...bank, last4: bad }, 'last4')).toBeDefined();
+    }
+  });
+
+  it('allows network and last 4 on bank and credit only', () => {
+    expect(fieldError({ ...gcash, cardNetwork: 'visa' }, 'cardNetwork')).toMatch(/bank and credit/);
+    expect(fieldError({ ...cash, last4: '1234' }, 'last4')).toMatch(/bank and credit/);
+    expect(() =>
+      createWallet(t.db, {
+        name: 'Card',
+        type: 'credit',
+        color: 'wine',
+        icon: 'card-outline',
+        openingBalanceCentavos: 0,
+        cardNetwork: 'mastercard',
+        last4: '0001',
+      }),
+    ).not.toThrow();
+  });
+
+  it('refuses an unknown network', () => {
+    expect(() => createWallet(t.db, { ...bank, cardNetwork: 'diners' as never })).toThrow(
+      ValidationError,
+    );
   });
 });
 
