@@ -4,9 +4,11 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
+import { useDbKind } from '@/db/database-provider';
 import { spacing } from '@/theme/tokens';
 
 export default function MoreScreen() {
+  const isDemo = useDbKind() === 'demo';
   return (
     <Screen title="More">
       <View style={styles.list}>
@@ -27,6 +29,12 @@ export default function MoreScreen() {
           subtitle="Due dates, reminders and payments"
           icon="receipt-outline"
           onPress={() => router.push('/bills')}
+        />
+        <ListRow
+          title="Demo mode"
+          subtitle={isDemo ? 'On - showing sample data' : 'Try Pitaka with a sample month'}
+          icon="flask-outline"
+          onPress={() => router.push('/demo-mode')}
         />
       </View>
       <AppText variant="caption" tone="textMuted" style={styles.note}>
