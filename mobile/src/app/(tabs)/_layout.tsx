@@ -3,6 +3,7 @@ import { router, Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View, type ColorValue } from 'react-native';
 
+import { SampleDataBanner } from '@/components/sample-data-banner';
 import { useTheme } from '@/theme/theme-context';
 import { fonts, minTouchTarget } from '@/theme/tokens';
 
@@ -40,45 +41,52 @@ function AddButton() {
 export default function TabLayout() {
   const { colors } = useTheme();
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: colors.bg,
-          borderTopColor: colors.border,
-          height: 68,
-          paddingTop: 4,
-          paddingBottom: 4,
-        },
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
-        sceneStyle: { backgroundColor: colors.bg },
-      }}
-    >
-      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: tabIcon('home-outline') }} />
-      <Tabs.Screen
-        name="transactions"
-        options={{
-          title: 'Transactions',
-          tabBarLabel: 'Activity',
-          tabBarIcon: tabIcon('list-outline'),
+    <View style={styles.root}>
+      <SampleDataBanner />
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: colors.accent,
+          tabBarInactiveTintColor: colors.textMuted,
+          tabBarStyle: {
+            backgroundColor: colors.bg,
+            borderTopColor: colors.border,
+            height: 68,
+            paddingTop: 4,
+            paddingBottom: 4,
+          },
+          tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
+          sceneStyle: { backgroundColor: colors.bg },
         }}
-      />
-      <Tabs.Screen name="new" options={{ title: 'Add', tabBarButton: () => <AddButton /> }} />
-      <Tabs.Screen
-        name="budgets"
-        options={{ title: 'Budgets', tabBarIcon: tabIcon('pie-chart-outline') }}
-      />
-      <Tabs.Screen
-        name="more"
-        options={{ title: 'More', tabBarIcon: tabIcon('ellipsis-horizontal') }}
-      />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="index"
+          options={{ title: 'Home', tabBarIcon: tabIcon('home-outline') }}
+        />
+        <Tabs.Screen
+          name="transactions"
+          options={{
+            title: 'Transactions',
+            tabBarLabel: 'Activity',
+            tabBarIcon: tabIcon('list-outline'),
+          }}
+        />
+        <Tabs.Screen name="new" options={{ title: 'Add', tabBarButton: () => <AddButton /> }} />
+        <Tabs.Screen
+          name="budgets"
+          options={{ title: 'Budgets', tabBarIcon: tabIcon('pie-chart-outline') }}
+        />
+        <Tabs.Screen
+          name="more"
+          options={{ title: 'More', tabBarIcon: tabIcon('ellipsis-horizontal') }}
+        />
+      </Tabs>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   addSlot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   addButton: {
     width: minTouchTarget,

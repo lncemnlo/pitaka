@@ -44,6 +44,7 @@ function RootStack() {
         <Stack.Screen name="categories/[id]" options={{ title: 'Edit category' }} />
         <Stack.Screen name="budget/[categoryId]" options={{ title: 'Budget' }} />
         <Stack.Screen name="summary" options={{ title: 'Monthly summary' }} />
+        <Stack.Screen name="demo-mode" options={{ title: 'Demo mode' }} />
       </Stack>
     </>
   );
