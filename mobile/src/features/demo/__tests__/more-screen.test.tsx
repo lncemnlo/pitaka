@@ -22,7 +22,7 @@ async function renderMore() {
   );
 }
 
-describe('More tab demo mode row', () => {
+describe('More tab rows', () => {
   beforeEach(() => {
     mockPush.mockClear();
   });
@@ -47,11 +47,19 @@ describe('More tab demo mode row', () => {
     expect(mockPush).toHaveBeenCalledWith('/demo-mode');
   });
 
-  it('only lists app lock, export and theme as still to come', async () => {
+  it('opens export and app lock', async () => {
     mockedKind.mockReturnValue('real');
     await renderMore();
-    expect(
-      screen.getByText(/App lock, export and theme settings arrive in milestone M4/),
-    ).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /^Export/ }));
+    expect(mockPush).toHaveBeenCalledWith('/export');
+    await fireEvent.press(screen.getByRole('button', { name: /^App lock/ }));
+    expect(mockPush).toHaveBeenCalledWith('/app-lock');
+  });
+
+  it('only lists theme settings as still to come', async () => {
+    mockedKind.mockReturnValue('real');
+    await renderMore();
+    expect(screen.getByText(/^Theme settings arrive in milestone M4/)).toBeTruthy();
+    expect(screen.queryByText(/App lock, export/)).toBeNull();
   });
 });

@@ -31,6 +31,18 @@ export default function MoreScreen() {
           onPress={() => router.push('/bills')}
         />
         <ListRow
+          title="Export"
+          subtitle="Save your transactions as a CSV file"
+          icon="share-outline"
+          onPress={() => router.push('/export')}
+        />
+        <ListRow
+          title="App lock"
+          subtitle="Fingerprint, face or device PIN"
+          icon="lock-closed-outline"
+          onPress={() => router.push('/app-lock')}
+        />
+        <ListRow
           title="Demo mode"
           subtitle={isDemo ? 'On - showing sample data' : 'Try Pitaka with a sample month'}
           icon="flask-outline"
@@ -38,8 +50,8 @@ export default function MoreScreen() {
         />
       </View>
       <AppText variant="caption" tone="textMuted" style={styles.note}>
-        App lock, export and theme settings arrive in milestone M4. Budgets and the monthly summary
-        are on the Budgets tab.
+        Theme settings arrive in milestone M4. Budgets and the monthly summary are on the Budgets
+        tab.
       </AppText>
     </Screen>
   );
