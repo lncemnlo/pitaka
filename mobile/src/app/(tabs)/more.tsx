@@ -5,10 +5,18 @@ import { AppText } from '@/components/app-text';
 import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { useDbKind } from '@/db/database-provider';
+import { useTheme, type ThemePreference } from '@/theme/theme-context';
 import { spacing } from '@/theme/tokens';
+
+const THEME_LABELS: Record<ThemePreference, string> = {
+  dark: 'Dark',
+  light: 'Light',
+  system: 'Match phone',
+};
 
 export default function MoreScreen() {
   const isDemo = useDbKind() === 'demo';
+  const { preference } = useTheme();
   return (
     <Screen title="More">
       <View style={styles.list}>
@@ -43,6 +51,12 @@ export default function MoreScreen() {
           onPress={() => router.push('/app-lock')}
         />
         <ListRow
+          title="Theme"
+          subtitle={THEME_LABELS[preference]}
+          icon="contrast-outline"
+          onPress={() => router.push('/theme')}
+        />
+        <ListRow
           title="Demo mode"
           subtitle={isDemo ? 'On - showing sample data' : 'Try Pitaka with a sample month'}
           icon="flask-outline"
@@ -50,8 +64,7 @@ export default function MoreScreen() {
         />
       </View>
       <AppText variant="caption" tone="textMuted" style={styles.note}>
-        Theme settings arrive in milestone M4. Budgets and the monthly summary are on the Budgets
-        tab.
+        Budgets and the monthly summary are on the Budgets tab.
       </AppText>
     </Screen>
   );

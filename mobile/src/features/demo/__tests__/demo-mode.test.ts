@@ -4,7 +4,13 @@
  * The switch logic with every native piece mocked. Real file deletion/reopening, the kv-store
  * flag surviving a restart and the provider remount can only be checked on a device.
  */
-import { enterDemoMode, exitDemoMode, getDemoFlag, setDemoFlag } from '../demo-mode';
+import {
+  enterDemoMode,
+  exitDemoMode,
+  getDemoFlag,
+  getDemoFlagAsync,
+  setDemoFlag,
+} from '../demo-mode';
 
 // jest.mock calls are hoisted above the import by babel-jest; variables must start with "mock".
 const mockCalls: string[] = [];
@@ -34,6 +40,7 @@ jest.mock('expo-sqlite/kv-store', () => ({
   __esModule: true,
   default: {
     getItemSync: (key: string) => mockStore.get(key) ?? null,
+    getItem: async (key: string) => mockStore.get(key) ?? null,
     setItemSync: (key: string, value: string) => {
       mockCalls.push('flag:on');
       mockStore.set(key, value);
@@ -67,6 +74,16 @@ beforeEach(() => {
   mockStore.clear();
   mockFlow.failSeed = false;
   mockFlow.deleteErrors = [];
+});
+
+describe('getDemoFlagAsync', () => {
+  it('reads the same flag as the sync read, without blocking', async () => {
+    await expect(getDemoFlagAsync()).resolves.toBe(false);
+    setDemoFlag(true);
+    await expect(getDemoFlagAsync()).resolves.toBe(true);
+    setDemoFlag(false);
+    await expect(getDemoFlagAsync()).resolves.toBe(false);
+  });
 });
 
 describe('enterDemoMode', () => {

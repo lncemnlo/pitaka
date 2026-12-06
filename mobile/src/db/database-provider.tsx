@@ -14,7 +14,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import migrations from '../../drizzle/migrations';
 
 import { AppText } from '@/components/app-text';
-import { getDemoFlag } from '@/features/demo/demo-mode';
+import { getDemoFlagAsync } from '@/features/demo/demo-mode';
 import { useTheme } from '@/theme/theme-context';
 import { spacing } from '@/theme/tokens';
 
@@ -106,12 +106,16 @@ export function DatabaseProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    let kind: DbKind = 'real';
     // The flag lives outside both databases; a demo file without it is never opened.
-    const kind: DbKind = getDemoFlag() ? 'demo' : 'real';
-    // Switching closes the other database first (enterDemoMode/exitDemoMode do this); a
-    // leftover connection of the other kind is closed here as a safety net.
-    const ready = getDbKind() === kind ? Promise.resolve() : closeAppDatabase();
-    ready
+    // Read it async: on web the sync read throws until SQLite's worker has loaded.
+    getDemoFlagAsync()
+      .then((demo) => {
+        kind = demo ? 'demo' : 'real';
+        // Switching closes the other database first (enterDemoMode/exitDemoMode do this); a
+        // leftover connection of the other kind is closed here as a safety net.
+        return getDbKind() === kind ? undefined : closeAppDatabase();
+      })
       .then(() => openAppDatabase(kind))
       .then(
         (opened) => setState({ opened, kind }),

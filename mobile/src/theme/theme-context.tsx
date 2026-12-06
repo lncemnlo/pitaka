@@ -1,10 +1,11 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
+import { getThemePreference, setThemePreference, type ThemePreference } from './theme-setting';
 import { colors, type ColorTokens } from './tokens';
 
-/** "dark" is the app default (see docs/DESIGN.md). The setting screen arrives in M4. */
-export type ThemePreference = 'dark' | 'light' | 'system';
+/** "dark" is the app default (see docs/DESIGN.md). The choice is saved across launches. */
+export type { ThemePreference };
 
 type ThemeContextValue = {
   mode: 'dark' | 'light';
@@ -17,12 +18,17 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [preference, setPreference] = useState<ThemePreference>('dark');
+  const [preference, setPreferenceState] = useState<ThemePreference>(getThemePreference);
+
+  const setPreference = useCallback((next: ThemePreference) => {
+    setPreferenceState(next);
+    setThemePreference(next);
+  }, []);
 
   const value = useMemo<ThemeContextValue>(() => {
     const mode = preference === 'system' ? (system === 'light' ? 'light' : 'dark') : preference;
     return { mode, colors: colors[mode], preference, setPreference };
-  }, [preference, system]);
+  }, [preference, system, setPreference]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
