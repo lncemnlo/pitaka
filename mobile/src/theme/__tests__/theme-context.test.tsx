@@ -8,10 +8,11 @@ import { colors } from '../tokens';
 
 jest.mock('expo-sqlite/kv-store', () => ({
   __esModule: true,
-  default: { getItemSync: jest.fn(), setItemSync: jest.fn() },
+  default: { getItemSync: jest.fn(), setItemSync: jest.fn(), getItem: jest.fn() },
 }));
 
 const getItem = Storage.getItemSync as jest.Mock;
+const getItemAsync = Storage.getItem as jest.Mock;
 const setItem = Storage.setItemSync as jest.Mock;
 const scheme = jest.spyOn(ReactNative, 'useColorScheme');
 
@@ -40,6 +41,9 @@ describe('ThemeProvider', () => {
   beforeEach(() => {
     getItem.mockReset();
     setItem.mockReset();
+    getItemAsync.mockReset();
+    // By default the async read agrees with the sync one.
+    getItemAsync.mockImplementation(async () => getItem());
     scheme.mockReset();
     scheme.mockReturnValue('dark');
   });
@@ -74,5 +78,27 @@ describe('ThemeProvider', () => {
     await act(async () => latest.setPreference('light'));
     expect(setItem).toHaveBeenCalledWith('theme', 'light');
     expect(latest.mode).toBe('light');
+  });
+
+  it('picks up the saved choice once storage is ready (cold start on web)', async () => {
+    // On web the sync read throws until SQLite's worker loads; the async read waits for it.
+    getItem.mockImplementation(() => {
+      throw new Error('The SQLite web worker has not finished loading');
+    });
+    getItemAsync.mockResolvedValue('light');
+    await renderProvider();
+    await act(async () => {});
+    expect(latest.preference).toBe('light');
+    expect(latest.mode).toBe('light');
+  });
+
+  it('keeps a choice the user made before the async read finished', async () => {
+    getItem.mockReturnValue(null);
+    let finish: (value: string) => void = () => {};
+    getItemAsync.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await renderProvider();
+    await act(async () => latest.setPreference('system'));
+    await act(async () => finish('light'));
+    expect(latest.preference).toBe('system');
   });
 });

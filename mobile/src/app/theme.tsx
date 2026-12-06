@@ -26,7 +26,7 @@ export default function ThemeScreen() {
               key={value}
               accessibilityRole="radio"
               accessibilityLabel={label}
-              accessibilityState={{ selected }}
+              accessibilityState={{ checked: selected }}
               onPress={() => setPreference(value)}
               style={({ pressed }) => [
                 styles.row,

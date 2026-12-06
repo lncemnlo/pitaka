@@ -8,13 +8,32 @@ export type ThemePreference = 'dark' | 'light' | 'system';
 
 const THEME_KEY = 'theme';
 
-/** Unknown, missing or unreadable values give "dark", the app default. */
+function parse(value: string | null): ThemePreference {
+  return value === 'dark' || value === 'light' || value === 'system' ? value : 'dark';
+}
+
+/**
+ * Unknown, missing or unreadable values give "dark", the app default. On web this sync read
+ * fails until SQLite's worker has loaded (the provider sits above the database), so the
+ * provider follows it up with getThemePreferenceAsync().
+ */
 export function getThemePreference(): ThemePreference {
   try {
-    const value = Storage.getItemSync(THEME_KEY);
-    return value === 'dark' || value === 'light' || value === 'system' ? value : 'dark';
+    return parse(Storage.getItemSync(THEME_KEY));
   } catch {
     return 'dark';
+  }
+}
+
+/**
+ * The same saved choice, read without blocking; waits for SQLite's worker on web.
+ * Null when the store can't be read, so a caller keeps what it already has.
+ */
+export async function getThemePreferenceAsync(): Promise<ThemePreference | null> {
+  try {
+    return parse(await Storage.getItem(THEME_KEY));
+  } catch {
+    return null;
   }
 }
 

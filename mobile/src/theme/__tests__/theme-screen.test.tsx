@@ -31,19 +31,19 @@ describe('Theme screen', () => {
     getItem.mockReturnValue(null);
   });
 
-  it('lists the three choices with the current one selected', async () => {
+  it('lists the three choices with the current one checked', async () => {
     await renderScreen();
-    expect(screen.getByRole('radio', { name: 'Dark', selected: true })).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Light', selected: false })).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Match phone', selected: false })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Dark', checked: true })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Light', checked: false })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Match phone', checked: false })).toBeTruthy();
     expect(screen.getByText("Match phone follows your phone's dark mode setting.")).toBeTruthy();
   });
 
-  it('saves and selects Light when pressed', async () => {
+  it('saves and checks Light when pressed', async () => {
     await renderScreen();
     await fireEvent.press(screen.getByRole('radio', { name: 'Light' }));
     expect(setItem).toHaveBeenCalledWith('theme', 'light');
-    expect(screen.getByRole('radio', { name: 'Light', selected: true })).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'Dark', selected: false })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Light', checked: true })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Dark', checked: false })).toBeTruthy();
   });
 });

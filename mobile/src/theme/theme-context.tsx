@@ -1,7 +1,21 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useColorScheme } from 'react-native';
 
-import { getThemePreference, setThemePreference, type ThemePreference } from './theme-setting';
+import {
+  getThemePreference,
+  getThemePreferenceAsync,
+  setThemePreference,
+  type ThemePreference,
+} from './theme-setting';
 import { colors, type ColorTokens } from './tokens';
 
 /** "dark" is the app default (see docs/DESIGN.md). The choice is saved across launches. */
@@ -19,8 +33,24 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   const [preference, setPreferenceState] = useState<ThemePreference>(getThemePreference);
+  const chosen = useRef(false);
+
+  // The sync read above gives "dark" on a cold web start (SQLite's worker isn't loaded yet);
+  // this async read corrects it once the worker is up. Elsewhere it just confirms the value.
+  useEffect(() => {
+    let active = true;
+    void getThemePreferenceAsync().then((saved) => {
+      if (active && saved && !chosen.current) {
+        setPreferenceState(saved);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const setPreference = useCallback((next: ThemePreference) => {
+    chosen.current = true;
     setPreferenceState(next);
     setThemePreference(next);
   }, []);
