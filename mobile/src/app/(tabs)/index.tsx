@@ -9,6 +9,9 @@ import { MoneyText } from '@/components/money-text';
 import { ProgressBar } from '@/components/progress-bar';
 import { Screen } from '@/components/screen';
 import { useDbQuery } from '@/db/use-db-query';
+import { listBills } from '@/features/bills/bill-repo';
+import { BillsDueCard } from '@/features/bills/bills-due-card';
+import { billsNeedingAttention } from '@/features/bills/upcoming';
 import { budgetLevel, listBudgetProgress, sumBudgets } from '@/features/budgets/budget-repo';
 import { budgetStatusText, levelTone } from '@/features/budgets/budget-row';
 import { useHideAmounts } from '@/features/settings/use-hide-amounts';
@@ -104,6 +107,8 @@ export default function HomeScreen() {
     ['transactions', 'wallets', 'categories'],
   );
   const [hidden, toggleHidden] = useHideAmounts();
+  const [now] = useState(() => Date.now());
+  const billsDue = useDbQuery((d) => billsNeedingAttention(listBills(d), now), ['bills']);
   const active = wallets.filter((w) => !w.archived);
 
   return (
@@ -118,6 +123,7 @@ export default function HomeScreen() {
       <WalletCarousel wallets={active} hidden={hidden} />
 
       <MonthCard hidden={hidden} />
+      <BillsDueCard items={billsDue} hidden={hidden} />
 
       <SectionHeader title="Recent" onSeeAll={() => router.push('/transactions')} />
       {recent.length === 0 ? (
