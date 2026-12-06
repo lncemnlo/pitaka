@@ -16,8 +16,9 @@ const supported = () => Platform.OS !== 'web';
 const startLocked = () => supported() && shouldStartLocked(getAppLockEnabled());
 
 /**
- * While the lock is on and the app is locked, shows a lock view instead of the children, so
- * amounts never flash. Prompts once on launch and once on each resume that should lock.
+ * The children always stay mounted, so the open screen keeps its state. While the lock is on and
+ * the app is locked, an opaque lock view covers them (and they are hidden from screen readers and
+ * touches), so amounts never flash. Prompts once on launch and once on each resume that should lock.
  */
 export function AppLockGate({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
@@ -80,32 +81,42 @@ export function AppLockGate({ children }: { children: ReactNode }) {
     return () => subscription.remove();
   }, [unlock]);
 
-  if (!locked) {
-    return <>{children}</>;
-  }
-
   return (
-    <View style={[styles.screen, { backgroundColor: colors.bg }]}>
-      <Ionicons name="lock-closed" size={48} color={colors.textSecondary} accessible={false} />
-      <AppText variant="title" accessibilityRole="header">
-        Pitaka
-      </AppText>
-      <AppText tone="textSecondary" style={styles.center}>
-        Locked. Unlock to see your money.
-      </AppText>
-      <View style={styles.button}>
-        <Button
-          label="Unlock"
-          icon="finger-print"
-          variant="primary"
-          onPress={() => void unlock()}
-        />
+    <View style={styles.root}>
+      <View
+        testID="app-lock-content"
+        style={styles.root}
+        accessibilityElementsHidden={locked}
+        importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'}
+        pointerEvents={locked ? 'none' : 'auto'}
+      >
+        {children}
       </View>
+      {locked ? (
+        <View style={[styles.screen, StyleSheet.absoluteFill, { backgroundColor: colors.bg }]}>
+          <Ionicons name="lock-closed" size={48} color={colors.textSecondary} accessible={false} />
+          <AppText variant="title" accessibilityRole="header">
+            Pitaka
+          </AppText>
+          <AppText tone="textSecondary" style={styles.center}>
+            Locked. Unlock to see your money.
+          </AppText>
+          <View style={styles.button}>
+            <Button
+              label="Unlock"
+              icon="finger-print"
+              variant="primary"
+              onPress={() => void unlock()}
+            />
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   screen: {
     flex: 1,
     alignItems: 'center',
