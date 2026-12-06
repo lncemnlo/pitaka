@@ -23,6 +23,14 @@ export function getDemoFlag(): boolean {
   return Storage.getItemSync(DEMO_FLAG_KEY) === '1';
 }
 
+/**
+ * The same flag, read without blocking. Use this for the first read at startup: on web the
+ * synchronous call throws until SQLite's worker has loaded, and this one waits for it.
+ */
+export async function getDemoFlagAsync(): Promise<boolean> {
+  return (await Storage.getItem(DEMO_FLAG_KEY)) === '1';
+}
+
 export function setDemoFlag(on: boolean): void {
   if (on) {
     Storage.setItemSync(DEMO_FLAG_KEY, '1');
