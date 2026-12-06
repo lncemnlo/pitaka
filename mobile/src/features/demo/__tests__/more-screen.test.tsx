@@ -12,6 +12,11 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: jest.requireActual('react-native').View,
 }));
 
+jest.mock('expo-sqlite/kv-store', () => ({
+  __esModule: true,
+  default: { getItemSync: jest.fn(() => null), setItemSync: jest.fn() },
+}));
+
 const mockedKind = jest.mocked(useDbKind);
 
 async function renderMore() {
@@ -56,10 +61,20 @@ describe('More tab rows', () => {
     expect(mockPush).toHaveBeenCalledWith('/app-lock');
   });
 
-  it('only lists theme settings as still to come', async () => {
+  it('no longer says theme settings are still to come', async () => {
     mockedKind.mockReturnValue('real');
     await renderMore();
-    expect(screen.getByText(/^Theme settings arrive in milestone M4/)).toBeTruthy();
-    expect(screen.queryByText(/App lock, export/)).toBeNull();
+    expect(screen.queryByText(/milestone M4/)).toBeNull();
+    expect(
+      screen.getByText('Budgets and the monthly summary are on the Budgets tab.'),
+    ).toBeTruthy();
+  });
+
+  it('shows the current theme and opens the theme screen', async () => {
+    mockedKind.mockReturnValue('real');
+    await renderMore();
+    expect(screen.getByText('Dark')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: /^Theme/ }));
+    expect(mockPush).toHaveBeenCalledWith('/theme');
   });
 });
