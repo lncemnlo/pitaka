@@ -1,6 +1,6 @@
 # Pitaka — Progress
 
-Last updated: 2026-12-01
+Last updated: 2026-12-06
 
 ## Phases
 
@@ -9,7 +9,7 @@ Last updated: 2026-12-01
 | 1. Requirements & planning | Approved | `docs/SPEC.md` |
 | 2. Architecture | Not started | |
 | 3. UI/UX design | Direction chosen, design system written | `docs/DESIGN.md` (Hatinggabi) |
-| 4. Development | In progress | M0–M3 done |
+| 4. Development | In progress | M0–M3 done, M4 nearly done |
 | 5. Testing & QA | Not started | |
 | 6. Security review | Not started | |
 | 7. Documentation | Not started | |
@@ -23,7 +23,7 @@ Last updated: 2026-12-01
 | M1 | Data layer, wallets, categories | Done | 2026-11-30 | SQLite + Drizzle with a migration that enforces money rules via CHECK constraints; money utilities; wallet and category repositories with validation and archive/delete rules; computed balances; first-run seed; Home balance header with hide toggle and wallet card carousel; wallet and category list/add/edit screens. 107 tests pass. Checked in browser at 375×812: seed, add/edit/archive/restore/delete wallet, last-wallet rules, hide amounts, add/duplicate/hide category, income tab. Not yet run on a physical phone. |
 | M2 | Transactions | Done | 2026-11-30 | Quick add (keypad, expense/income/transfer, most-used categories first, wallet picker, day stepper, note) for adding and editing; transaction repository with cross-table rules; Activity screen with month switcher, spent/income totals, search, wallet and category filters, list grouped by day with daily net; delete with Undo toast; Home "Recent" list. 146 tests pass. Checked in browser at 375×812: empty-amount error, expense, income, transfer (missing destination caught), balances and total, edit, delete + undo, search, wallet filter. Not yet run on a physical phone. |
 | M3 | Budgets and summary | Done | 2026-12-01 | Budgets table (one monthly budget per expense category, repeating every month); Budgets tab with month switcher, total left, per-category progress bars (mint → amber at 80% → red at 100%, always with "₱X left" / "Over by ₱X" text) and the categories without a budget; set/edit/remove budget screen; 80% and 100% alerts after saving an expense, once per category per month; Home "Spent this month" card against the budget; Monthly summary (income vs spending, spending per day, spending per category). 162 tests pass. Checked in browser at 375×812: empty budget error, set/edit/remove budget, 80% and 100% alerts and their View button, over-budget text, previous month, summary charts. Not yet run on a physical phone. |
-| M4 | Bills, lock, export | Pending | | |
+| M4 | Bills, lock, export | In progress | | Done: bills (list, add/edit, due days with short months using the last day, notice period, mark as paid creating the expense) and the reminder planner that works out which phone reminders to schedule; "Bills due" card on Home; CSV export with date ranges through the share sheet (download on web); app lock with fingerprint, face or device PIN on launch and after 60 seconds away, covering the open screen so it keeps its state; demo mode with a separate sample database and a "Sample data" banner; theme setting (dark, light or match phone) saved across launches. Fixed: the web app stayed blank on a cold start. 455 tests pass. Checked in browser: export screen, bills, Home card, theme saved across reloads. Still to do: schedule the planned reminders as phone notifications (needs expo-notifications), then check lock, export and reminders on a physical phone. |
 | M5 | v1 release | Pending | | |
 | M6 | Backend foundation | Pending | | |
 | M7 | Sync | Pending | | |
@@ -37,6 +37,9 @@ Last updated: 2026-12-01
 - 2026-11-30 — Money stored as integer centavos; balances computed, not stored.
 - 2026-11-30 — Visual direction: "Hatinggabi" (dark mode first, single mint accent, Inter with tabular figures). Picked from 5 options (Bangko, Kuwaderno, Hatinggabi, Jeepney, Sobre). Light theme kept with the same tokens.
 - 2026-11-30 — Expenses shown in neutral text, not red; red reserved for over-budget and errors.
+- 2026-12-04 — Demo mode uses a separate database file, so turning it off can't touch the real data. The demo flag, app lock switch and theme live in expo-sqlite's key-value store, outside both databases.
+- 2026-12-05 — App lock covers the app instead of replacing it, so a half-filled form survives a re-lock.
+- 2026-12-06 — Settings read before the database opens use the async key-value call at startup: on web the sync call fails until SQLite's worker has loaded.
 
 - 2026-11-30 — Repo layout: one repo `pitaka/` with `mobile/` (Expo) now and `api/` (FastAPI) in v2.
 - 2026-11-30 — Icons: `@expo/vector-icons` (Ionicons). Tab bar uses JS `Tabs` (not native tabs) so the centre "+" button can be custom.
