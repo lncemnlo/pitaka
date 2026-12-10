@@ -13,6 +13,7 @@ import { useDbQuery } from '@/db/use-db-query';
 import { BillRow } from '@/features/bills/bill-row';
 import { isPaidFor, listBills, markBillPaid } from '@/features/bills/bill-repo';
 import { PayBillSheet } from '@/features/bills/pay-bill-sheet';
+import { ReminderPermissionCard } from '@/features/bills/reminder-permission-card';
 import { listCategories } from '@/features/categories/category-repo';
 import { useHideAmounts } from '@/features/settings/use-hide-amounts';
 import { listWalletBalances } from '@/features/wallets/wallet-repo';
@@ -69,7 +70,10 @@ export default function BillsScreen() {
           }
         />
       ) : (
-        <View style={styles.list}>{active.map(row)}</View>
+        <>
+          <ReminderPermissionCard />
+          <View style={styles.list}>{active.map(row)}</View>
+        </>
       )}
       <Button label="Add a bill" icon="add" onPress={() => router.push('/bills/new')} />
 

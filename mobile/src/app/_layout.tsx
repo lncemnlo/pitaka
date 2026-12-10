@@ -13,6 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '@/components/toast';
 import { DatabaseProvider } from '@/db/database-provider';
 import { AppLockGate } from '@/features/app-lock/app-lock-gate';
+import { BillReminderSync } from '@/features/bills/bill-reminder-sync';
 import { ThemeProvider, useTheme } from '@/theme/theme-context';
 import { fonts } from '@/theme/tokens';
 
@@ -73,6 +74,7 @@ export default function RootLayout() {
       <ThemeProvider>
         <DatabaseProvider>
           <ToastProvider>
+            <BillReminderSync />
             <AppLockGate>
               <RootStack />
             </AppLockGate>

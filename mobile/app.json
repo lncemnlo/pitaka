@@ -45,6 +45,7 @@
       ],
       "expo-sqlite",
       "expo-sharing",
+      "expo-notifications",
       [
         "expo-local-authentication",
         {
