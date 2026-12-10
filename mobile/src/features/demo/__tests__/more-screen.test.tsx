@@ -8,6 +8,10 @@ const mockPush = jest.fn();
 
 jest.mock('expo-router', () => ({ router: { push: (href: string) => mockPush(href) } }));
 jest.mock('@/db/database-provider', () => ({ useDbKind: jest.fn() }));
+jest.mock('expo-constants', () => ({
+  __esModule: true,
+  default: { expoConfig: { version: '1.2.3' } },
+}));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: jest.requireActual('react-native').View,
 }));
@@ -59,6 +63,16 @@ describe('More tab rows', () => {
     expect(mockPush).toHaveBeenCalledWith('/export');
     await fireEvent.press(screen.getByRole('button', { name: /^App lock/ }));
     expect(mockPush).toHaveBeenCalledWith('/app-lock');
+  });
+
+  it('lists About last, shows the version and opens /about', async () => {
+    mockedKind.mockReturnValue('real');
+    await renderMore();
+    expect(screen.getByText('Version 1.2.3 and privacy')).toBeTruthy();
+    const buttons = screen.getAllByRole('button');
+    expect(buttons[buttons.length - 1]).toBe(screen.getByRole('button', { name: /^About Pitaka/ }));
+    await fireEvent.press(screen.getByRole('button', { name: /^About Pitaka/ }));
+    expect(mockPush).toHaveBeenCalledWith('/about');
   });
 
   it('no longer says theme settings are still to come', async () => {

@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
@@ -5,6 +6,7 @@ import { AppText } from '@/components/app-text';
 import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { useDbKind } from '@/db/database-provider';
+import { versionLabel } from '@/features/about/version';
 import { useTheme, type ThemePreference } from '@/theme/theme-context';
 import { spacing } from '@/theme/tokens';
 
@@ -61,6 +63,12 @@ export default function MoreScreen() {
           subtitle={isDemo ? 'On - showing sample data' : 'Try Pitaka with a sample month'}
           icon="flask-outline"
           onPress={() => router.push('/demo-mode')}
+        />
+        <ListRow
+          title="About Pitaka"
+          subtitle={`${versionLabel(Constants.expoConfig?.version)} and privacy`}
+          icon="information-circle-outline"
+          onPress={() => router.push('/about')}
         />
       </View>
       <AppText variant="caption" tone="textMuted" style={styles.note}>
