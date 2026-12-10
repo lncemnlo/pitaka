@@ -2,7 +2,7 @@
 
 A personal finance app for Android: log spending in seconds, track cash, GCash, Maya and bank balances in one place, stay within monthly budgets, and get reminded about bills. Works offline.
 
-> **Status: in development.** Milestones M0 (setup), M1 (wallets and categories), M2 (transactions) and M3 (budgets and summary) are done. See [docs/PROGRESS.md](docs/PROGRESS.md) for details. Nothing under "Planned" works yet.
+> **Status: in development.** All v1 features work (milestones M0–M4). The last M4 step is checking it on a physical phone, then the v1 release (M5). See [docs/PROGRESS.md](docs/PROGRESS.md) for details. Nothing under "Planned" works yet.
 
 ## What works now
 
@@ -11,14 +11,20 @@ A personal finance app for Android: log spending in seconds, track cash, GCash, 
 - **Wallets:** add, edit, archive, restore and delete cash, e-wallet and bank wallets, each shown as a bank-card style card with its own colour. Balances are computed from transactions, never stored.
 - **Budgets:** a monthly limit per expense category, with progress bars that turn amber at 80% and red at 100% (and always say "₱X left" or "Over by ₱X"). You get an alert the first time a budget reaches 80% and 100% each month.
 - **Monthly summary:** income vs spending, spending per day, and spending per category, drawn without a chart library.
-- **Home:** total balance with a hide-amounts button, a swipeable wallet card carousel, this month's spending against your budget, and your five most recent transactions.
+- **Bills:** rent, electricity or subscriptions with a due day (short months use their last day) and how many days' notice you want. "Mark as paid" records the expense for you. Bills that are overdue, due today or coming up show on Home.
+- **Bill reminders:** phone notifications at 9 AM on your notice day and on the due day. Pitaka asks for permission only when you tap "Turn on reminders".
+- **CSV export:** this month, last month, this year, all time or a month you pick, shared through the phone's share sheet.
+- **App lock:** fingerprint, face or device PIN when the app opens and after a minute in the background. The lock covers the screen you were on, so a half-filled form is still there after you unlock.
+- **Demo mode:** try Pitaka with one sample month, kept in a separate database so your real data is never touched, with a "Sample data" banner on every screen.
+- **Theme:** dark (the default), light or match your phone.
+- **Home:** total balance with a hide-amounts button, a swipeable wallet card carousel, this month's spending against your budget, bills that need attention, and your five most recent transactions.
 - **Categories:** 17 starter categories for expenses and income; add your own, rename, change icon, or hide them.
 - **Local database:** SQLite with migrations. Money is stored as integer centavos, and the database itself rejects invalid amounts and transactions.
-- **Quality:** 162 automated tests (money parsing, keypad input, dates, database constraints, repositories, budget alerts, components), WCAG contrast checks for every colour pair, ESLint, Prettier, and GitHub Actions CI.
+- **Quality:** 473 automated tests (money parsing, keypad input, dates, database constraints, repositories, budget alerts, bill due dates and reminders, export ranges, app lock, components), WCAG contrast checks for every colour pair, ESLint, Prettier, and GitHub Actions CI.
 
 ## Planned
 
-Bill reminders and phone notifications, app lock and CSV export (M4); then account, cloud sync and AI receipt scanning with a FastAPI + PostgreSQL backend (v2). Full plan: [docs/SPEC.md](docs/SPEC.md).
+The v1 release (M5): an APK on a real phone and a week of daily use. Then account, cloud sync and AI receipt scanning with a FastAPI + PostgreSQL backend (v2). Full plan: [docs/SPEC.md](docs/SPEC.md).
 
 ## Project structure
 
