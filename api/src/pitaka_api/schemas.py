@@ -49,8 +49,14 @@ class UserOut(BaseModel):
     created_at: datetime
 
 
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+
 class TokenOut(BaseModel):
     access_token: str
+    # Works once: each refresh returns the next one.
+    refresh_token: str
     token_type: str = "bearer"
     # Seconds until the access token expires.
     expires_in: int

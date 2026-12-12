@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     # Signs the access tokens. SecretStr keeps it out of logs and error messages.
     jwt_secret: SecretStr = Field(min_length=32)
     access_token_minutes: int = 15
+    refresh_token_days: int = 30
 
 
 @lru_cache
