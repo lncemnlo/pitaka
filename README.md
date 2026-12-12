@@ -36,7 +36,7 @@ pitaka/
 │       ├── app/         Screens (Expo Router: every file is a route)
 │       ├── components/  Shared UI components
 │       └── theme/       Design tokens, theme context, contrast helpers
-└── api/           FastAPI backend (v2, not started)
+└── api/           FastAPI backend (v2, in progress; the app doesn't use it yet)
 ```
 
 ## Run it locally
@@ -57,6 +57,8 @@ cd mobile
 npm run check      # typecheck + lint + format check + tests (same as CI)
 npm test           # tests only
 ```
+
+For the backend, see [api/README.md](api/README.md).
 
 ## Docs
 
