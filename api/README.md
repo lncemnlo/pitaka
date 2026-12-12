@@ -8,8 +8,9 @@ Needs [uv](https://docs.astral.sh/uv/) and PostgreSQL 17.
 
 ```bash
 cd api
-cp .env.example .env      # then fill in your database URLs
+cp .env.example .env      # then fill in your database URLs and JWT secret
 uv sync
+uv run alembic upgrade head
 uv run uvicorn pitaka_api.main:app --port 8030
 ```
 

@@ -5,8 +5,10 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
 API_DIR = Path(__file__).resolve().parents[1]
@@ -29,13 +31,23 @@ TEST_URL = _test_url()
 
 # The app reads its settings from the environment; point it at the test database.
 os.environ["PITAKA_DATABASE_URL"] = TEST_URL
+os.environ["PITAKA_JWT_SECRET"] = "test-only-secret-that-is-long-enough-for-hs256"
 
 from pitaka_api.db import get_session  # noqa: E402
 from pitaka_api.main import app  # noqa: E402
 
 
 @pytest.fixture(scope="session")
-def engine():
+def alembic_config() -> Config:
+    config = Config(str(API_DIR / "alembic.ini"))
+    config.set_main_option("sqlalchemy.url", TEST_URL.replace("%", "%%"))
+    return config
+
+
+@pytest.fixture(scope="session")
+def engine(alembic_config):
+    command.downgrade(alembic_config, "base")
+    command.upgrade(alembic_config, "head")
     engine = create_engine(TEST_URL)
     yield engine
     engine.dispose()
@@ -43,6 +55,8 @@ def engine():
 
 @pytest.fixture
 def session(engine) -> Iterator[Session]:
+    with engine.begin() as conn:
+        conn.execute(text("TRUNCATE users CASCADE"))
     with sessionmaker(bind=engine, expire_on_commit=False)() as s:
         yield s
 

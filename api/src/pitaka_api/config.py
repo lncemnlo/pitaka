@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,6 +11,9 @@ class Settings(BaseSettings):
 
     # e.g. postgresql+psycopg://postgres:<password>@localhost:5432/pitaka
     database_url: str
+    # Signs the access tokens. SecretStr keeps it out of logs and error messages.
+    jwt_secret: SecretStr = Field(min_length=32)
+    access_token_minutes: int = 15
 
 
 @lru_cache
