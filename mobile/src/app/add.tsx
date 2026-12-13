@@ -335,7 +335,7 @@ export default function QuickAddScreen() {
           value={note}
           onChangeText={setNote}
           placeholder="Add a note, like Jollibee"
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={colors.textSecondary}
           maxLength={200}
           style={[
             typography.body,
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    minHeight: 40,
+    minHeight: minTouchTarget,
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
     borderWidth: 1,

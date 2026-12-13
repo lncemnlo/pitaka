@@ -88,7 +88,7 @@ export default function EditWalletScreen() {
           icon={wallet.archived ? 'arrow-undo-outline' : 'archive-outline'}
           onPress={() => run(() => setWalletArchived(getDb(), wallet.id, !wallet.archived))}
         />
-        <AppText variant="caption" tone="textMuted">
+        <AppText variant="caption" tone="textSecondary">
           {wallet.archived
             ? 'Archived wallets are hidden from Home and not counted in your total.'
             : 'Archiving hides the wallet but keeps its history.'}

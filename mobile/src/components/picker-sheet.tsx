@@ -56,7 +56,7 @@ export function PickerSheet({
             value={search.value}
             onChangeText={search.onChange}
             placeholder={search.placeholder}
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={colors.textSecondary}
             autoCorrect={false}
             style={[
               styles.search,

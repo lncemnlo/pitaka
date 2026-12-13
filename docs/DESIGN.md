@@ -22,8 +22,8 @@ Dark is the default theme. A light theme exists for daytime and accessibility, w
 | `surfaceRaised` | `#252B29` | `#EEF1EF` | Pressed states, keypad keys, inputs |
 | `border` | `#2E3532` | `#DDE2DF` | Hairlines, dividers |
 | `textPrimary` | `#E8ECEA` | `#111413` | Amounts, titles, body |
-| `textSecondary` | `#8C9692` | `#5D6763` | Labels, metadata |
-| `textMuted` | `#6B7571` | `#7A8480` | Placeholders, inactive tab icons (light value darkened from `#8C9692` in M0 to reach 3:1) |
+| `textSecondary` | `#8C9692` | `#5D6763` | Labels, metadata, hints, placeholders |
+| `textMuted` | `#6B7571` | `#7A8480` | Small icons such as chevrons, never text (light value darkened from `#8C9692` in M0 to reach 3:1) |
 | `accent` | `#B6F09C` | `#2F7A2B` | Primary buttons, active tab, income, "left to spend" |
 | `onAccent` | `#111413` | `#FFFFFF` | Text and icons on `accent` |
 | `accentSoft` | `#24361E` | `#E3F4DA` | Selected chips, highlights |
@@ -81,7 +81,7 @@ Bottom tab bar: **Home · Activity · [ + ] · Budgets · More** (64 dp tall)
 The Activity tab opens the Transactions screen. Its label is shorter because "Transactions" doesn't fit a fifth of a 375 dp screen.
 
 - The centre **+** is a mint circular button that opens Quick add as a full-height sheet.
-- Active tab icon in `accent`; inactive in `textMuted`; labels in `small`.
+- Active tab icon in `accent`; inactive in `textSecondary`; labels in `small`.
 - **More** holds: Wallets, Categories, Bills, Export CSV, App lock, Theme, Demo mode, About.
 
 ## 6. Components

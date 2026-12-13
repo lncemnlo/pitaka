@@ -71,7 +71,7 @@ export default function MoreScreen() {
           onPress={() => router.push('/about')}
         />
       </View>
-      <AppText variant="caption" tone="textMuted" style={styles.note}>
+      <AppText variant="caption" tone="textSecondary" style={styles.note}>
         Budgets and the monthly summary are on the Budgets tab.
       </AppText>
     </Screen>

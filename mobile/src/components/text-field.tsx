@@ -49,7 +49,7 @@ export function TextField({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={colors.textSecondary}
           keyboardType={keyboardType}
           maxLength={maxLength}
           style={[styles.input, typography.body, { color: colors.textPrimary }]}
@@ -60,7 +60,7 @@ export function TextField({
           {error}
         </AppText>
       ) : hint ? (
-        <AppText variant="caption" tone="textMuted">
+        <AppText variant="caption" tone="textSecondary">
           {hint}
         </AppText>
       ) : null}
@@ -79,5 +79,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  input: { flex: 1, paddingVertical: spacing.sm },
+  // As tall as the field, so a tap near its edge still starts typing.
+  input: { flex: 1, minHeight: minTouchTarget, paddingVertical: spacing.sm },
 });

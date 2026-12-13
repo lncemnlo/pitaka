@@ -58,7 +58,7 @@ export function BudgetRow({
         <View style={styles.text}>
           <AppText variant="bodyStrong">{item.name}</AppText>
           {detail ? (
-            <AppText variant="caption" tone="textMuted" numeric>
+            <AppText variant="caption" tone="textSecondary" numeric>
               {detail}
             </AppText>
           ) : null}

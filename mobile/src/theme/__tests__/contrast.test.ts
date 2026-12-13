@@ -27,6 +27,7 @@ describe.each(['dark', 'light'] as const)('%s theme tokens meet WCAG AA', (mode)
     ['textPrimary on surfaceRaised', t.textPrimary, t.surfaceRaised],
     ['textSecondary on bg', t.textSecondary, t.bg],
     ['textSecondary on surface', t.textSecondary, t.surface],
+    ['textSecondary on surfaceRaised', t.textSecondary, t.surfaceRaised],
     ['accent on bg', t.accent, t.bg],
     ['accent on surface', t.accent, t.surface],
     ['onAccent on accent', t.onAccent, t.accent],
@@ -39,7 +40,7 @@ describe.each(['dark', 'light'] as const)('%s theme tokens meet WCAG AA', (mode)
   it.each([
     ['textMuted on bg', t.textMuted, t.bg],
     ['textMuted on surface', t.textMuted, t.surface],
-  ])('%s is at least 3:1 (placeholders, inactive icons)', (_label, fg, bg) => {
+  ])('%s is at least 3:1 (icons only, never text)', (_label, fg, bg) => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(AA_NON_TEXT);
   });
 });

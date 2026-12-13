@@ -60,7 +60,7 @@ export function PickerField({
           },
         ]}
       >
-        <AppText tone={valueLabel ? 'textPrimary' : 'textMuted'} style={styles.pickerText}>
+        <AppText tone={valueLabel ? 'textPrimary' : 'textSecondary'} style={styles.pickerText}>
           {valueLabel ?? placeholder}
         </AppText>
         <Ionicons name="chevron-down" size={18} color={colors.textMuted} />
@@ -70,7 +70,7 @@ export function PickerField({
           {error}
         </AppText>
       ) : hint ? (
-        <AppText variant="caption" tone="textMuted">
+        <AppText variant="caption" tone="textSecondary">
           {hint}
         </AppText>
       ) : null}

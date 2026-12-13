@@ -30,7 +30,7 @@ export default function AboutScreen() {
         <AppText variant="body" tone="textSecondary">
           A simple money tracker for wallets, budgets and bills.
         </AppText>
-        <AppText variant="caption" tone="textMuted">
+        <AppText variant="caption" tone="textSecondary">
           {versionLabel(Constants.expoConfig?.version)}
         </AppText>
       </View>

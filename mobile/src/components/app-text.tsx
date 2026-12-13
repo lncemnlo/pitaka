@@ -5,10 +5,8 @@ import { typography, type ColorTokens, type TypographyVariant } from '@/theme/to
 
 type Props = TextProps & {
   variant?: TypographyVariant;
-  tone?: keyof Pick<
-    ColorTokens,
-    'textPrimary' | 'textSecondary' | 'textMuted' | 'accent' | 'warning' | 'danger'
-  >;
+  /** Not `textMuted`: it's too faint to read (3:1) and is only for icons. */
+  tone?: keyof Pick<ColorTokens, 'textPrimary' | 'textSecondary' | 'accent' | 'warning' | 'danger'>;
   /** Line up digits in columns. Use for every amount. */
   numeric?: boolean;
 };

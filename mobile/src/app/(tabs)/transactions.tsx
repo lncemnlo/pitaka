@@ -170,7 +170,7 @@ export default function TransactionsScreen() {
           value={search}
           onChangeText={setSearch}
           placeholder="Search notes, categories, wallets"
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={colors.textSecondary}
           style={[typography.body, styles.searchInput, { color: colors.textPrimary }]}
         />
         {search ? (
@@ -178,7 +178,7 @@ export default function TransactionsScreen() {
             accessibilityRole="button"
             accessibilityLabel="Clear search"
             onPress={() => setSearch('')}
-            hitSlop={12}
+            hitSlop={15}
           >
             <Ionicons name="close-circle" size={18} color={colors.textMuted} />
           </Pressable>
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
   },
-  searchInput: { flex: 1, paddingVertical: spacing.sm },
+  searchInput: { flex: 1, minHeight: minTouchTarget, paddingVertical: spacing.sm },
   filters: { flexDirection: 'row', gap: spacing.sm },
   filterChip: {
     flex: 1,
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.xs,
-    minHeight: 40,
+    minHeight: minTouchTarget,
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
     borderWidth: 1,

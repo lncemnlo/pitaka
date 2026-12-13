@@ -98,13 +98,13 @@ export function DailyChart({
         ))}
       </View>
       <View style={styles.axis}>
-        <AppText variant="caption" tone="textMuted">
+        <AppText variant="caption" tone="textSecondary">
           1
         </AppText>
-        <AppText variant="caption" tone="textMuted">
+        <AppText variant="caption" tone="textSecondary">
           15
         </AppText>
-        <AppText variant="caption" tone="textMuted">
+        <AppText variant="caption" tone="textSecondary">
           {days.length}
         </AppText>
       </View>
@@ -152,7 +152,7 @@ export function CategoryBreakdown({
                 <AppText variant="bodyStrong" style={styles.flex} numberOfLines={1}>
                   {c.name}
                 </AppText>
-                <AppText variant="caption" tone="textMuted" numeric>
+                <AppText variant="caption" tone="textSecondary" numeric>
                   {share}%
                 </AppText>
                 <AppText variant="bodyStrong" numeric>

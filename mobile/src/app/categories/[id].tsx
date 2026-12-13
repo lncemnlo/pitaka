@@ -72,7 +72,7 @@ export default function EditCategoryScreen() {
           icon={category.archived ? 'eye-outline' : 'eye-off-outline'}
           onPress={toggleHidden}
         />
-        <AppText variant="caption" tone="textMuted">
+        <AppText variant="caption" tone="textSecondary">
           Hidden categories keep their history but aren’t offered when you log something new.
         </AppText>
       </View>

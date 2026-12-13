@@ -23,7 +23,7 @@ import { TransactionRow } from '@/features/transactions/transaction-row';
 import { BalanceHeader } from '@/features/wallets/balance-header';
 import { WalletCarousel } from '@/features/wallets/wallet-carousel';
 import { listWalletBalances, totalBalance } from '@/features/wallets/wallet-repo';
-import { radius, spacing } from '@/theme/tokens';
+import { minTouchTarget, radius, spacing } from '@/theme/tokens';
 
 function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll: () => void }) {
   return (
@@ -35,7 +35,7 @@ function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll: () => voi
         accessibilityRole="link"
         accessibilityLabel={`See all ${title.toLowerCase()}`}
         onPress={onSeeAll}
-        hitSlop={12}
+        style={styles.seeAll}
       >
         <AppText tone="accent">See all</AppText>
       </Pressable>
@@ -161,8 +161,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: spacing.sm,
+    // The link is 48 dp tall; pull the neighbours in so the gap looks the same as before.
+    marginTop: -spacing.xs,
+    marginBottom: -spacing.md,
   },
+  seeAll: { minHeight: minTouchTarget, minWidth: minTouchTarget, justifyContent: 'center' },
   empty: { gap: spacing.md },
   monthCard: { padding: spacing.md, borderRadius: radius.md, gap: spacing.sm },
   monthTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },

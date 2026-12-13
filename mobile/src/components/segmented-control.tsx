@@ -4,6 +4,8 @@ import { AppText } from '@/components/app-text';
 import { useTheme } from '@/theme/theme-context';
 import { minTouchTarget, radius, spacing } from '@/theme/tokens';
 
+const TRACK_PADDING = 4;
+
 type Option<T extends string> = { value: T; label: string };
 
 type Props<T extends string> = {
@@ -35,6 +37,8 @@ export function SegmentedControl<T extends string>({
             accessibilityLabel={option.label}
             accessibilityState={{ checked: selected }}
             onPress={() => onChange(option.value)}
+            // The track's padding counts as part of the segment: 40 + 4 + 4 = 48 dp.
+            hitSlop={{ top: TRACK_PADDING, bottom: TRACK_PADDING }}
             style={[styles.segment, selected && { backgroundColor: colors.surfaceRaised }]}
           >
             <AppText variant="bodyStrong" tone={selected ? 'textPrimary' : 'textSecondary'}>
@@ -48,10 +52,10 @@ export function SegmentedControl<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', borderRadius: radius.pill, padding: 4 },
+  track: { flexDirection: 'row', borderRadius: radius.pill, padding: TRACK_PADDING },
   segment: {
     flex: 1,
-    minHeight: minTouchTarget - 8,
+    minHeight: minTouchTarget - 2 * TRACK_PADDING,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
