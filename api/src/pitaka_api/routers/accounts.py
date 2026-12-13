@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request, status
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
 from .. import rate_limit, sessions
@@ -9,7 +9,14 @@ from ..auth import CurrentUser
 from ..config import get_settings
 from ..db import SessionDep
 from ..models import User
-from ..schemas import LoginRequest, RefreshRequest, RegisterRequest, TokenOut, UserOut
+from ..schemas import (
+    DeleteAccountRequest,
+    LoginRequest,
+    RefreshRequest,
+    RegisterRequest,
+    TokenOut,
+    UserOut,
+)
 from ..security import (
     create_access_token,
     dummy_hash,
@@ -88,3 +95,23 @@ def logout(payload: RefreshRequest, session: SessionDep) -> None:
 @router.get("/me", response_model=UserOut)
 def me(user: CurrentUser):
     return user
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+def delete_me(
+    payload: DeleteAccountRequest, user: CurrentUser, request: Request, session: SessionDep
+) -> None:
+    """
+    Delete the account and everything stored for it, on every device. Can't be undone, so it asks
+    for the password again: a borrowed unlocked phone isn't enough.
+    """
+    ip = rate_limit.client_ip(request)
+    # The same count as signing in, so this isn't a second place to guess the password.
+    rate_limit.hit(session, rate_limit.LOGIN_PER_ACCOUNT, user.email, ip)
+    if not verify_password(user.password_hash, payload.password):
+        # Not 401: the app would take that as "signed out" and try to refresh.
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Wrong password. Nothing was deleted.")
+    rate_limit.forget(session, rate_limit.LOGIN_PER_ACCOUNT, user.email, ip)
+    # The database removes the rest: every table with a user_id uses ON DELETE CASCADE.
+    session.execute(delete(User).where(User.id == user.id))
+    session.commit()
