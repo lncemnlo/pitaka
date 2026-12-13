@@ -1,10 +1,10 @@
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from .. import sessions
+from .. import rate_limit, sessions
 from ..auth import CurrentUser
 from ..config import get_settings
 from ..db import SessionDep
@@ -30,7 +30,8 @@ def _tokens(user_id: UUID, refresh_token: str) -> TokenOut:
 
 
 @router.post("/auth/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, session: SessionDep):
+def register(payload: RegisterRequest, request: Request, session: SessionDep):
+    rate_limit.hit(session, rate_limit.REGISTER_PER_IP, rate_limit.client_ip(request))
     user = User(email=payload.email, password_hash=hash_password(payload.password))
     session.add(user)
     try:
@@ -47,7 +48,10 @@ def register(payload: RegisterRequest, session: SessionDep):
 
 
 @router.post("/auth/login", response_model=TokenOut)
-def login(payload: LoginRequest, session: SessionDep):
+def login(payload: LoginRequest, request: Request, session: SessionDep):
+    ip = rate_limit.client_ip(request)
+    rate_limit.hit(session, rate_limit.LOGIN_PER_IP, ip)
+    rate_limit.hit(session, rate_limit.LOGIN_PER_ACCOUNT, payload.email, ip)
     user = session.scalar(select(User).where(User.email == payload.email))
     # Same work and same message for an unknown email and a wrong password.
     password_ok = verify_password(user.password_hash if user else dummy_hash(), payload.password)
@@ -55,6 +59,7 @@ def login(payload: LoginRequest, session: SessionDep):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password.")
     if needs_rehash(user.password_hash):
         user.password_hash = hash_password(payload.password)
+    rate_limit.forget(session, rate_limit.LOGIN_PER_ACCOUNT, payload.email, ip)
     refresh_token = sessions.start_login(session, user.id)
     session.commit()
     return _tokens(user.id, refresh_token)

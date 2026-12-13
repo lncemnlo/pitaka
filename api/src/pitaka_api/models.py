@@ -52,3 +52,19 @@ class RefreshToken(Base):
         Index("refresh_tokens_user_idx", "user_id"),
         Index("refresh_tokens_login_idx", "login_id"),
     )
+
+
+class Attempt(Base):
+    """One recent try at a rate-limited endpoint. Removed once it no longer counts."""
+
+    __tablename__ = "attempts"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    # SHA-256 of the limit's name and who it's about (email, address).
+    key: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        Index("attempts_key_idx", "key"),
+        Index("attempts_expires_idx", "expires_at"),
+    )

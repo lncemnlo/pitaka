@@ -56,7 +56,7 @@ def engine(alembic_config):
 @pytest.fixture
 def session(engine) -> Iterator[Session]:
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE users CASCADE"))
+        conn.execute(text("TRUNCATE users, attempts CASCADE"))
     with sessionmaker(bind=engine, expire_on_commit=False)() as s:
         yield s
 
