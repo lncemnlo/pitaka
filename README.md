@@ -25,7 +25,7 @@ A personal finance app for Android: log spending in seconds, track cash, GCash, 
 
 ## Planned
 
-The v1 release (M5): an APK on a real phone and a week of daily use. Then account, cloud sync and AI receipt scanning with a FastAPI + PostgreSQL backend (v2). Full plan: [docs/SPEC.md](docs/SPEC.md).
+The v1 release (M5): an APK on a real phone and a week of daily use. Then v2: hosting the API so accounts and sync can be switched on, and AI receipt scanning. Full plan: [docs/SPEC.md](docs/SPEC.md).
 
 ## Project structure
 
@@ -65,4 +65,5 @@ For the backend, see [api/README.md](api/README.md).
 
 - [Specification](docs/SPEC.md)
 - [Design system](docs/DESIGN.md)
+- [Build the Android app](docs/BUILD.md)
 - [Progress and decisions](docs/PROGRESS.md)
