@@ -3,9 +3,9 @@ name: API CI
 on:
   push:
     branches: [main]
-    paths: ['api/**', '.github/workflows/api.yml']
+    paths: ['api/**', 'mobile/src/features/sync/**', 'mobile/src/test-utils/sync-server.ts', '.github/workflows/api.yml']
   pull_request:
-    paths: ['api/**', '.github/workflows/api.yml']
+    paths: ['api/**', 'mobile/src/features/sync/**', 'mobile/src/test-utils/sync-server.ts', '.github/workflows/api.yml']
 
 permissions:
   contents: read
@@ -66,3 +66,46 @@ jobs:
       - name: Logs
         if: failure()
         run: docker compose logs
+
+  # The phone app's own sync code against this API, with a real database in between.
+  phone-sync:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: pitaka
+          POSTGRES_PASSWORD: ci-only-throwaway
+          POSTGRES_DB: pitaka
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U pitaka" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PITAKA_DATABASE_URL: postgresql+psycopg://pitaka:ci-only-throwaway@localhost:5432/pitaka
+      PITAKA_JWT_SECRET: ci-only-secret-that-is-long-enough-for-hs256
+      PITAKA_E2E_API_URL: http://127.0.0.1:8030
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Start the API
+        working-directory: api
+        run: |
+          uv sync --locked --no-dev
+          uv run --no-dev alembic upgrade head
+          nohup uv run --no-dev uvicorn pitaka_api.main:app --port 8030 > api.log 2>&1 &
+          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused $PITAKA_E2E_API_URL/health/ready
+      - name: Sync tests
+        working-directory: mobile
+        run: |
+          npm ci
+          npx jest sync-engine --ci
+      - name: API log
+        if: failure()
+        run: cat api/api.log
