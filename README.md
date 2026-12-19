@@ -20,7 +20,7 @@ A personal finance app for Android: log spending in seconds, track cash, GCash, 
 - **Home:** total balance with a hide-amounts button, a swipeable wallet card carousel, this month's spending against your budget, bills that need attention, and your five most recent transactions.
 - **Categories:** 17 starter categories for expenses and income; add your own, rename, change icon, or hide them.
 - **Local database:** SQLite with migrations. Money is stored as integer centavos, and the database itself rejects invalid amounts and transactions.
-- **Quality:** 473 automated tests (money parsing, keypad input, dates, database constraints, repositories, budget alerts, bill due dates and reminders, export ranges, app lock, components), WCAG contrast checks for every colour pair, ESLint, Prettier, and GitHub Actions CI.
+- **Quality:** 569 automated tests: 483 for the app (money parsing, keypad input, dates, database constraints, repositories, budget alerts, bill due dates and reminders, export ranges, app lock, components) and 86 for the API, run against a real PostgreSQL. WCAG contrast checks for every colour pair, ESLint, Prettier, and GitHub Actions CI.
 
 ## Planned
 
