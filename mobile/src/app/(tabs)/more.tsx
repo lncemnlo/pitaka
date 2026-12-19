@@ -54,6 +54,12 @@ export default function MoreScreen() {
           />
         ) : null}
         <ListRow
+          title="Backup"
+          subtitle="Save everything to a file, or restore it"
+          icon="archive-outline"
+          onPress={() => router.push('/backup')}
+        />
+        <ListRow
           title="Export"
           subtitle="Save your transactions as a CSV file"
           icon="share-outline"

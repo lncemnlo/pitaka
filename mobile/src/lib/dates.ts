@@ -94,3 +94,9 @@ export function timestampForDay(dayStart: number, now: number = Date.now()): num
   const d = new Date(dayStart);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime();
 }
+
+/** "19 Dec 2026" */
+export function dayWords(ts: number): string {
+  const d = new Date(ts);
+  return `${d.getDate()} ${SHORT_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}

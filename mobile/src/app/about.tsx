@@ -23,8 +23,8 @@ const ACCOUNT_POINTS = [
 ];
 
 const DATA_POINTS = [
-  'Export saves a CSV only when you choose to share it.',
-  'Uninstalling the app deletes your data, so export first if you want a copy.',
+  'Exports and backups go only where you choose to share them.',
+  'Uninstalling the app deletes your data, so save a backup first.',
   "App lock uses your phone's own fingerprint, face or PIN. Pitaka never sees them.",
   'Bill reminders are scheduled on the phone.',
 ];

@@ -1,11 +1,4 @@
-import { dayKey } from '@/lib/dates';
-
-const SHORT_MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-
-function dayWords(ts: number): string {
-  const d = new Date(ts);
-  return `${d.getDate()} ${SHORT_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-}
+import { dayKey, dayWords } from '@/lib/dates';
 
 /**
  * "pitaka-2026-12-01-to-2026-12-31.csv". `to` is exclusive, so the last day is the

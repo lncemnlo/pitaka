@@ -40,12 +40,15 @@ function recordSchema(table: SQLiteTable) {
     );
 }
 
-export const pullSchema = z.object({
+export const recordsSchema = z.object({
   wallets: z.array(recordSchema(wallets)),
   categories: z.array(recordSchema(categories)),
   transactions: z.array(recordSchema(transactions)),
   budgets: z.array(recordSchema(budgets)),
   bills: z.array(recordSchema(bills)),
+});
+
+export const pullSchema = recordsSchema.extend({
   cursor: z.number().int().nonnegative(),
   has_more: z.boolean(),
 });

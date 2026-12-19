@@ -55,7 +55,8 @@ export function syncedAccountId(db: Db): string | undefined {
   return getSetting(db, SETTING_KEYS.syncAccountId) || undefined;
 }
 
-function forgetServer(db: Db): void {
+/** Make the next sync compare every record again. Call inside a transaction. */
+export function forgetServer(db: Db): void {
   db.delete(syncedRows).run();
   setSetting(db, SETTING_KEYS.syncCursor, '0');
 }
