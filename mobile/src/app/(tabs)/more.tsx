@@ -6,6 +6,8 @@ import { AppText } from '@/components/app-text';
 import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { useDbKind } from '@/db/database-provider';
+import { apiUrl } from '@/features/account/api';
+import { useAccount } from '@/features/account/session';
 import { versionLabel } from '@/features/about/version';
 import { useTheme, type ThemePreference } from '@/theme/theme-context';
 import { spacing } from '@/theme/tokens';
@@ -19,6 +21,7 @@ const THEME_LABELS: Record<ThemePreference, string> = {
 export default function MoreScreen() {
   const isDemo = useDbKind() === 'demo';
   const { preference } = useTheme();
+  const account = useAccount();
   return (
     <Screen title="More">
       <View style={styles.list}>
@@ -40,6 +43,16 @@ export default function MoreScreen() {
           icon="receipt-outline"
           onPress={() => router.push('/bills')}
         />
+        {apiUrl() ? (
+          <ListRow
+            title="Account and sync"
+            subtitle={
+              account.status === 'signed-in' ? account.account.email : 'Same data on every phone'
+            }
+            icon="cloud-outline"
+            onPress={() => router.push('/account')}
+          />
+        ) : null}
         <ListRow
           title="Export"
           subtitle="Save your transactions as a CSV file"

@@ -5,15 +5,24 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Screen } from '@/components/screen';
+import { apiUrl } from '@/features/account/api';
 import { versionLabel } from '@/features/about/version';
 import { useTheme } from '@/theme/theme-context';
 import { minTouchTarget, radius, spacing } from '@/theme/tokens';
 
 const SOURCE_URL = 'https://github.com/lncemnlo/pitaka';
 
-const DATA_POINTS = [
+const OFFLINE_POINTS = [
   'Everything is stored only on this phone, in a local database.',
   'Nothing is sent anywhere. There is no account yet.',
+];
+
+const ACCOUNT_POINTS = [
+  'Everything is stored on this phone, in a local database.',
+  'Nothing is sent anywhere unless you sign in. Then a copy is kept on the Pitaka server, so your phones match.',
+];
+
+const DATA_POINTS = [
   'Export saves a CSV only when you choose to share it.',
   'Uninstalling the app deletes your data, so export first if you want a copy.',
   "App lock uses your phone's own fingerprint, face or PIN. Pitaka never sees them.",
@@ -39,7 +48,7 @@ export default function AboutScreen() {
         <AppText variant="bodyStrong" accessibilityRole="header">
           Your data
         </AppText>
-        {DATA_POINTS.map((point) => (
+        {[...(apiUrl() ? ACCOUNT_POINTS : OFFLINE_POINTS), ...DATA_POINTS].map((point) => (
           <AppText key={point} variant="body" tone="textSecondary">
             {point}
           </AppText>

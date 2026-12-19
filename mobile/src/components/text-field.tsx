@@ -1,4 +1,10 @@
-import { StyleSheet, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import {
+  StyleSheet,
+  TextInput,
+  View,
+  type KeyboardTypeOptions,
+  type TextInputProps,
+} from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { useTheme } from '@/theme/theme-context';
@@ -15,7 +21,7 @@ type Props = {
   maxLength?: number;
   /** Prefix shown inside the field, e.g. "₱". */
   prefix?: string;
-};
+} & Pick<TextInputProps, 'secureTextEntry' | 'autoCapitalize' | 'autoComplete'>;
 
 export function TextField({
   label,
@@ -27,6 +33,9 @@ export function TextField({
   keyboardType,
   maxLength,
   prefix,
+  secureTextEntry,
+  autoCapitalize,
+  autoComplete,
 }: Props) {
   const { colors } = useTheme();
   return (
@@ -52,6 +61,9 @@ export function TextField({
           placeholderTextColor={colors.textSecondary}
           keyboardType={keyboardType}
           maxLength={maxLength}
+          secureTextEntry={secureTextEntry}
+          autoCapitalize={autoCapitalize}
+          autoComplete={autoComplete}
           style={[styles.input, typography.body, { color: colors.textPrimary }]}
         />
       </View>
