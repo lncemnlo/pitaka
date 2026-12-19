@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#111413"/>
+  <g transform="translate(512 512) scale(1.08) translate(-512 -512)">
+    <!-- a card peeking out -->
+    <path fill="#E8ECEA" d="M296 372v-56a56 56 0 0 1 56-56h296a56 56 0 0 1 56 56v56z"/>
+    <!-- the wallet, with a hole where the clasp sits -->
+    <path fill="#B6F09C" fill-rule="evenodd" d="M300 396h424a84 84 0 0 1 84 84v48H664a64 64 0 0 0 0 128h144v48a84 84 0 0 1-84 84H300a84 84 0 0 1-84-84V480a84 84 0 0 1 84-84z"/>
+    <path fill="#B6F09C" d="M664 556h144v72H664a36 36 0 0 1 0-72z"/>
+  </g>
+</svg>
