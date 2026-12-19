@@ -4,11 +4,12 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from . import errors
 from .db import SessionDep
-from .routers import accounts
+from .routers import accounts, sync
 
 app = FastAPI(title="Pitaka API", version="0.1.0")
 errors.install(app)
 app.include_router(accounts.router)
+app.include_router(sync.router)
 
 
 @app.get("/health", tags=["health"])
