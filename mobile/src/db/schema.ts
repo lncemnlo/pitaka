@@ -8,7 +8,15 @@
  * - Rows are soft-deleted with `deleted_at` so deletes can sync too.
  */
 import { sql } from 'drizzle-orm';
-import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
 
 /** ₱10,000,000.00 in centavos: the largest amount the app accepts (FR-02). */
 export const MAX_AMOUNT_CENTAVOS = 1_000_000_000;
@@ -200,6 +208,20 @@ export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
 });
+
+/**
+ * What the server has: the `updated_at` each record had when it last matched the server. A record
+ * whose own `updated_at` differs, or that isn't listed, still has to be sent. Local only.
+ */
+export const syncedRows = sqliteTable(
+  'synced_rows',
+  {
+    tableName: text('table_name').notNull(),
+    id: text('id').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.tableName, t.id] })],
+);
 
 export type Wallet = typeof wallets.$inferSelect;
 export type Category = typeof categories.$inferSelect;

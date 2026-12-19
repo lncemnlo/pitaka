@@ -29,6 +29,13 @@
       "when": 1796266400000,
       "tag": "0003_credit_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797682965930,
+      "tag": "0004_synced_rows",
+      "breakpoints": true
     }
   ]
 }

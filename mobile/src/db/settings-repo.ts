@@ -7,6 +7,9 @@ import type { Db } from './types';
 export const SETTING_KEYS = {
   seedVersion: 'seed_version',
   hideAmounts: 'hide_amounts',
+  syncCursor: 'sync_cursor',
+  syncAccountId: 'sync_account_id',
+  lastSyncedAt: 'last_synced_at',
 } as const;
 
 export function getSetting(db: Db, key: string): string | undefined {
