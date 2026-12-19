@@ -84,6 +84,7 @@ Existing budget apps are often subscription-based, cluttered or built around for
 | F9 | App lock (biometric or device PIN) | v1 |
 | F10 | CSV export via the share sheet | v1 |
 | F11 | Demo mode: loads one sample month, clearly labelled as sample data | v1 |
+| F15 | Backup to a file and restore from it (added 2026-12-19) | v1 |
 | F12 | Account: register, login, logout, delete account | v2 |
 | F13 | Cloud backup and two-way sync across devices | v2 |
 | F14 | AI receipt scanning with user confirmation | v2 |
@@ -124,6 +125,7 @@ Existing budget apps are often subscription-based, cluttered or built around for
 - FR-12 CSV export takes a date range and includes date, type, amount, wallet, category and note.
 - FR-13 With app lock on, the app asks for authentication on launch and after 60 seconds in the background.
 - FR-14 Demo mode writes sample data to a separate database. Turning it off restores the real data untouched.
+- FR-21 A backup file holds every record. Restoring shows what the file contains, asks first, then replaces all records or, if any is invalid, changes nothing.
 
 **v2: account, sync, receipts**
 - FR-15 Register with email and password (min 10 characters). Login returns a short-lived access token and a refresh token.
@@ -259,7 +261,7 @@ Full design system in Phase 3. Direction for now:
 
 ## 14. Definition of done (project)
 
-- All core features F1–F14 implemented and tested.
+- All core features F1–F15 implemented and tested.
 - I have used v1 daily for at least one week and fixed what I found.
 - Unit, component and API tests pass in CI.
 - APK installs on a clean Android phone; API deployed and reachable.

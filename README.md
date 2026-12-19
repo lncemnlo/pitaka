@@ -2,7 +2,7 @@
 
 A personal finance app for Android: log spending in seconds, track cash, GCash, Maya and bank balances in one place, stay within monthly budgets, and get reminded about bills. Works offline.
 
-> **Status: in development.** All v1 features work (milestones M0–M4). The last M4 step is checking it on a physical phone, then the v1 release (M5). See [docs/PROGRESS.md](docs/PROGRESS.md) for details. Nothing under "Planned" works yet.
+> **Status: in development.** All v1 features work (milestones M0–M4). The app is installed on a physical phone; a checklist and a week of daily use come before the v1 release (M5). See [docs/PROGRESS.md](docs/PROGRESS.md) for details. Nothing under "Planned" works yet.
 
 ## What works now
 
@@ -14,6 +14,7 @@ A personal finance app for Android: log spending in seconds, track cash, GCash, 
 - **Bills:** rent, electricity or subscriptions with a due day (short months use their last day) and how many days' notice you want. "Mark as paid" records the expense for you. Bills that are overdue, due today or coming up show on Home.
 - **Bill reminders:** phone notifications at 9 AM on your notice day and on the due day. Pitaka asks for permission only when you tap "Turn on reminders".
 - **CSV export:** this month, last month, this year, all time or a month you pick, shared through the phone's share sheet.
+- **Backup and restore:** everything in one file, kept wherever you choose. Restoring shows what the file holds before it replaces anything, and a damaged file changes nothing.
 - **App lock:** fingerprint, face or device PIN when the app opens and after a minute in the background. The lock covers the screen you were on, so a half-filled form is still there after you unlock.
 - **Demo mode:** try Pitaka with one sample month, kept in a separate database so your real data is never touched, with a "Sample data" banner on every screen.
 - **Theme:** dark (the default), light or match your phone.
@@ -21,11 +22,11 @@ A personal finance app for Android: log spending in seconds, track cash, GCash, 
 - **Categories:** 17 starter categories for expenses and income; add your own, rename, change icon, or hide them.
 - **Account and sync (v2, in progress):** optional sign-in that keeps several phones the same. Works offline first; the later edit of a record wins. Off unless the app is built with `EXPO_PUBLIC_API_URL`.
 - **Local database:** SQLite with migrations. Money is stored as integer centavos, and the database itself rejects invalid amounts and transactions.
-- **Quality:** 621 automated tests: 535 for the app (money parsing, keypad input, dates, database constraints, repositories, budget alerts, bill due dates and reminders, export ranges, app lock, components) and 86 for the API, run against a real PostgreSQL. WCAG contrast checks for every colour pair, ESLint, Prettier, and GitHub Actions CI.
+- **Quality:** 649 automated tests: 563 for the app (money parsing, keypad input, dates, database constraints, repositories, budget alerts, bill due dates and reminders, export ranges, app lock, components) and 86 for the API, run against a real PostgreSQL. WCAG contrast checks for every colour pair, ESLint, Prettier, and GitHub Actions CI.
 
 ## Planned
 
-The v1 release (M5): an APK on a real phone and a week of daily use. Then v2: hosting the API so accounts and sync can be switched on, and AI receipt scanning. Full plan: [docs/SPEC.md](docs/SPEC.md).
+The v1 release (M5): a week of daily use on a real phone. Then v2: hosting the API so accounts and sync can be switched on, and AI receipt scanning. Full plan: [docs/SPEC.md](docs/SPEC.md).
 
 ## Project structure
 

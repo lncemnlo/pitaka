@@ -41,6 +41,7 @@ add its address to the profile in `eas.json`:
 - [ ] Bills: turn on reminders, add a bill due in two days with 1 day's notice. The notification
       comes tomorrow at about 9 AM; tapping it opens Bills
 - [ ] Export: share a month to another app and open the CSV
+- [ ] Backup: save one to Google Drive, add an expense, restore the file: the expense is gone
 - [ ] Demo mode on and off: the real data is back
 - [ ] TalkBack: add an expense without looking at the screen
 - [ ] Largest font size in Android's settings: nothing important is cut off
