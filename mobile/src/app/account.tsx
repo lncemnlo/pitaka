@@ -5,11 +5,13 @@ import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Screen } from '@/components/screen';
+import { useToast } from '@/components/toast';
 import { getDb } from '@/db/client';
 import { useDbKind } from '@/db/database-provider';
 import { getSetting, SETTING_KEYS } from '@/db/settings-repo';
 import { useDbQuery } from '@/db/use-db-query';
 import { signOut, useAccount, type Account } from '@/features/account/session';
+import { DeleteAccount } from '@/features/account/delete-account';
 import { SignInForm } from '@/features/account/sign-in-form';
 import { releaseFromAccount } from '@/features/sync/sync-engine';
 import { belongsToAnotherAccount, requestSync, useSyncStatus } from '@/features/sync/sync-runner';
@@ -48,6 +50,7 @@ export default function AccountScreen() {
 
 function SignedIn({ account }: { account: Account }) {
   const sync = useSyncStatus();
+  const showToast = useToast();
   const [confirming, setConfirming] = useState(false);
   const otherAccount = useDbQuery(
     (db) => belongsToAnotherAccount(db, account.userId),
@@ -102,6 +105,15 @@ function SignedIn({ account }: { account: Account }) {
           void signOut();
         }}
         onCancel={() => setConfirming(false)}
+      />
+      <DeleteAccount
+        onDeleted={() => {
+          // That account is gone, so this phone's data no longer belongs to it.
+          if (!otherAccount) {
+            releaseFromAccount(getDb());
+          }
+          showToast({ message: 'Account deleted. Your data is still on this phone.' });
+        }}
       />
     </>
   );

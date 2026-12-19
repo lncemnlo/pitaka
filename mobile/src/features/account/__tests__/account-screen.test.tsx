@@ -1,14 +1,22 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import AccountScreen from '@/app/account';
+import { ToastProvider } from '@/components/toast';
 import { useDbKind } from '@/db/database-provider';
-import { setSetting, SETTING_KEYS } from '@/db/settings-repo';
+import { getSetting, setSetting, SETTING_KEYS } from '@/db/settings-repo';
 import { requestSync } from '@/features/sync/sync-runner';
 import { createTestDb, type TestDb } from '@/test-utils/test-db';
 import { ThemeProvider } from '@/theme/theme-context';
 
 import { ApiError } from '../api';
-import { createAccount, signIn, signOut, useAccount, type AccountState } from '../session';
+import {
+  createAccount,
+  deleteAccount,
+  signIn,
+  signOut,
+  useAccount,
+  type AccountState,
+} from '../session';
 
 let mockDb: TestDb;
 jest.mock('expo-router', () => ({ Stack: { Screen: () => null } }));
@@ -28,6 +36,7 @@ jest.mock('../session', () => ({
   signIn: jest.fn(async () => undefined),
   createAccount: jest.fn(async () => undefined),
   signOut: jest.fn(async () => undefined),
+  deleteAccount: jest.fn(async () => undefined),
 }));
 jest.mock('@/features/sync/sync-runner', () => ({
   ...jest.requireActual('@/features/sync/sync-runner'),
@@ -44,7 +53,9 @@ async function show(state: AccountState, kind: 'real' | 'demo' = 'real') {
   jest.mocked(useDbKind).mockReturnValue(kind);
   await render(
     <ThemeProvider>
-      <AccountScreen />
+      <ToastProvider>
+        <AccountScreen />
+      </ToastProvider>
     </ThemeProvider>,
   );
 }
@@ -126,6 +137,38 @@ describe('account screen, signed in', () => {
     await fireEvent.press(button('Add this phone’s data'));
     expect(requestSync).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Sync now' })).toBeTruthy();
+  });
+
+  it('deletes the account only with the right password', async () => {
+    const wrong = 'Wrong password. Nothing was deleted.';
+    jest.mocked(deleteAccount).mockRejectedValueOnce(new ApiError(403, wrong));
+    setSetting(mockDb.db, SETTING_KEYS.syncAccountId, 'ana');
+    await show(SIGNED_IN);
+    await fireEvent.press(button('Delete account'));
+    expect(screen.getByText(/can’t be undone/)).toBeTruthy();
+    await fireEvent.press(button('Delete account for good'));
+    expect(screen.getByText('Enter your password')).toBeTruthy();
+    expect(deleteAccount).not.toHaveBeenCalled();
+
+    await fireEvent.changeText(screen.getByLabelText('Password'), 'a guess');
+    await fireEvent.press(button('Delete account for good'));
+    await waitFor(() => expect(screen.getByText(wrong)).toBeTruthy());
+    expect(getSetting(mockDb.db, SETTING_KEYS.syncAccountId)).toBe('ana');
+
+    await fireEvent.changeText(screen.getByLabelText('Password'), 'the password');
+    await fireEvent.press(button('Delete account for good'));
+    expect(deleteAccount).toHaveBeenLastCalledWith('the password');
+    await waitFor(() => expect(screen.getByText(/^Account deleted/)).toBeTruthy());
+    // A new account can now take this phone's data without a question about the old one.
+    expect(getSetting(mockDb.db, SETTING_KEYS.syncAccountId)).toBeFalsy();
+  });
+
+  it('lets you change your mind about deleting', async () => {
+    await show(SIGNED_IN);
+    await fireEvent.press(button('Delete account'));
+    await fireEvent.press(button('Keep my account'));
+    expect(screen.queryByLabelText('Password')).toBeNull();
+    expect(deleteAccount).not.toHaveBeenCalled();
   });
 
   it('keeps accounts away from the sample data', async () => {

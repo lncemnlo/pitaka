@@ -157,6 +157,15 @@ export async function authorizedRequest(
   return request(path, { ...options, accessToken: renewed });
 }
 
+/**
+ * Delete the account and everything the server stores for it. The data on the phone stays.
+ * Throws, and changes nothing, when the password is wrong.
+ */
+export async function deleteAccount(password: string): Promise<void> {
+  await authorizedRequest('/me', { method: 'DELETE', body: { password } });
+  await forget(false);
+}
+
 /** Tests only: start from a freshly opened app. */
 export function resetAccountForTests(): void {
   state = { status: 'loading' };

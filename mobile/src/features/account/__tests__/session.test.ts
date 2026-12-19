@@ -4,6 +4,7 @@ import { ApiError, OfflineError, request } from '../api';
 import {
   authorizedRequest,
   createAccount,
+  deleteAccount,
   getAccountState,
   loadAccount,
   resetAccountForTests,
@@ -42,7 +43,10 @@ function fakeAuth() {
     expireAccess: () => (access = 'expired'),
     endLogin: () => ((access = 'ended'), (refresh = 'ended')),
     fetch: jest.fn(
-      async (url: string, init: { headers: Record<string, string>; body?: string }) => {
+      async (
+        url: string,
+        init: { method: string; headers: Record<string, string>; body?: string },
+      ) => {
         const path = url.replace('https://api.test', '');
         calls.push(path);
         if (auth.offline) {
@@ -64,6 +68,9 @@ function fakeAuth() {
         }
         if (path === '/auth/logout') {
           return answer(204);
+        }
+        if (init.method === 'DELETE' && body.password !== 'right password') {
+          return answer(403, { message: 'Wrong password. Nothing was deleted.' });
         }
         return init.headers.Authorization === `Bearer ${access}`
           ? answer(200, path === '/me' ? ANA : { ok: path })
@@ -163,6 +170,25 @@ describe('requests as the signed-in user', () => {
     await signOut();
     expect(getAccountState()).toEqual({ status: 'signed-out', expired: false });
     expect(mockStore.size).toBe(0);
+  });
+
+  it('deletes the account and forgets the sign-in', async () => {
+    auth.expireAccess();
+    await deleteAccount('right password');
+    expect(auth.fetch).toHaveBeenLastCalledWith(
+      'https://api.test/me',
+      expect.objectContaining({ method: 'DELETE' }),
+    );
+    expect(getAccountState()).toEqual({ status: 'signed-out', expired: false });
+    expect(mockStore.size).toBe(0);
+  });
+
+  it('stays signed in when the account could not be deleted', async () => {
+    await expect(deleteAccount('wrong')).rejects.toThrow('Nothing was deleted');
+    auth.offline = true;
+    await expect(deleteAccount('right password')).rejects.toThrow(OfflineError);
+    expect(getAccountState()).toEqual(signedIn);
+    expect(mockStore.size).toBe(1);
   });
 
   it('does not come back to life when signing out during a renewal', async () => {
