@@ -105,7 +105,8 @@ jobs:
         working-directory: mobile
         run: |
           npm ci
-          npx jest sync-engine --ci
+          # The second reporter shows failures on the run's page, without opening the log.
+          npx jest sync-engine --ci --reporters=default --reporters=github-actions
       - name: API log
         if: failure()
         run: cat api/api.log

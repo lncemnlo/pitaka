@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
 
 import { budgets, categories, transactions, wallets } from '@/db/schema';
 import { seedDefaults } from '@/db/seed';
@@ -325,9 +326,12 @@ describe(`sync against ${usesRealApi ? 'the real API' : 'the in-memory server'}`
 
   it('sends and fetches more records than fit in one request', async () => {
     const a = await phone();
+    const { id, ...first } = spend(a, 1_00);
     a.transaction((tx) => {
-      for (let n = 0; n < 1100; n++) {
-        spend(tx as unknown as Db, 1_00 + n);
+      for (let n = 1; n < 1100; n++) {
+        tx.insert(transactions)
+          .values({ ...first, id: randomUUID() })
+          .run();
       }
     });
     await sync(a);
