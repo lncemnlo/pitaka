@@ -51,7 +51,8 @@
         {
           "faceIDPermission": "Pitaka uses Face ID to unlock the app."
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,
