@@ -195,7 +195,7 @@ settings      key, value   (app lock, last used wallet, demo mode…; local only
 
 **Indexes:** `transactions(occurred_at)`, `transactions(wallet_id)`, `transactions(category_id)`, `transactions(updated_at)` (for sync).
 
-**v2 server:** the same tables plus `user_id` on every row, a `users` table, a `refresh_tokens` table, and a `server_rev` sequence used as the sync cursor.
+**v2 server:** the same tables plus `user_id` on every row, a `users` table, a `refresh_tokens` table, and a revision counter per account (`users.sync_rev`) used as the sync cursor. Each row carries the revision it was last saved at.
 
 ## 10. API (v2)
 

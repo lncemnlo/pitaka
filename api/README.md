@@ -16,6 +16,26 @@ uv run uvicorn pitaka_api.main:app --port 8030
 
 Open http://localhost:8030/docs for the API docs.
 
+### Or with Docker
+
+Starts the API with its own PostgreSQL and runs the migrations. Set `PITAKA_DB_PASSWORD` and
+`PITAKA_JWT_SECRET` in `.env` first.
+
+```bash
+docker compose up --build
+```
+
+## How sync works
+
+- Every saved record gets the account's next revision number (`rev`). `GET /sync/pull?since=12`
+  returns what was saved after revision 12, deleted records included, and the `cursor` to use next
+  time. `has_more` means pull again.
+- `POST /sync/push` takes up to 500 records and the last `cursor` as `since`. It saves all of them
+  or none, and answers 409 if another device has pushed since. The device then pulls, keeps the
+  later edit of each record, and pushes again.
+- Two devices can each make a "Food" category offline. The server keeps both; merging them is the
+  phone's job.
+
 ## Checks
 
 ```bash
