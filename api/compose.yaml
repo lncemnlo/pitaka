@@ -1,0 +1,38 @@
+# The API with its own PostgreSQL, for trying it out: docker compose up --build
+# Reads PITAKA_DB_PASSWORD and PITAKA_JWT_SECRET from .env (see .env.example).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: pitaka
+      POSTGRES_PASSWORD: ${PITAKA_DB_PASSWORD:?Set PITAKA_DB_PASSWORD in .env}
+      POSTGRES_DB: pitaka
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pitaka -h 127.0.0.1']
+      interval: 3s
+      retries: 20
+
+  # Brings the tables up to date, then exits. The API waits for it.
+  migrate:
+    build: .
+    command: ['alembic', 'upgrade', 'head']
+    environment: &api-environment
+      PITAKA_DATABASE_URL: postgresql+psycopg://pitaka:${PITAKA_DB_PASSWORD}@db:5432/pitaka
+      PITAKA_JWT_SECRET: ${PITAKA_JWT_SECRET:?Set PITAKA_JWT_SECRET in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    environment: *api-environment
+    ports:
+      - '127.0.0.1:8030:8030'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  db:

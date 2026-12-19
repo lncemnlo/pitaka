@@ -39,3 +39,30 @@ jobs:
         run: uv run ruff check . && uv run ruff format --check .
       - name: Tests
         run: uv run pytest
+
+  container:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    env:
+      # Throwaway values for a database that only exists for this CI run.
+      PITAKA_DB_PASSWORD: cionlythrowaway
+      PITAKA_JWT_SECRET: ci-only-secret-that-is-long-enough-for-hs256
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start
+        run: docker compose up --build --detach --wait --wait-timeout 120 api
+      - name: Register, sign in and sync through the running container
+        run: |
+          api=http://127.0.0.1:8030
+          curl -fsS $api/health/ready
+          account='{"email": "ci@example.com", "password": "a long enough password"}'
+          curl -fsS -H 'Content-Type: application/json' -d "$account" $api/auth/register
+          token=$(curl -fsS -H 'Content-Type: application/json' -d "$account" $api/auth/login | jq -er .access_token)
+          curl -fsS -H "Authorization: Bearer $token" "$api/sync/pull" | jq -e '.cursor == 0'
+      - name: It doesn't run as root
+        run: test "$(docker compose exec -T api id -u)" != 0
+      - name: Logs
+        if: failure()
+        run: docker compose logs
