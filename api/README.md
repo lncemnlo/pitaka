@@ -1,6 +1,7 @@
 # Pitaka API
 
-FastAPI + PostgreSQL backend for Pitaka v2. The phone app doesn't use it yet: v1 is fully offline.
+FastAPI + PostgreSQL backend for Pitaka v2. The phone app uses it when built
+with `EXPO_PUBLIC_API_URL`; without that, the app is fully offline.
 
 ## Run it
 
